@@ -92,7 +92,7 @@ public class SpreadsheetRowTests
         await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token))
         {
             await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-            var cell = CellFactory.CreateWithoutValue(type);
+            var cell = new DataCell().ToCellModel(type);
 
             // Act
             await spreadsheet.AddRowAsync(cell, rowType);
@@ -136,7 +136,7 @@ public class SpreadsheetRowTests
         using var stream = new MemoryStream();
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-        var cell = CellFactory.Create(type, value);
+        var cell = new DataCell(value).ToCellModel(type);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
@@ -189,7 +189,7 @@ public class SpreadsheetRowTests
         using var stream = new MemoryStream();
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-        var cell = CellFactory.Create(type, value.AsMemory());
+        var cell = new DataCell(value.AsMemory()).ToCellModel(type);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
@@ -208,7 +208,7 @@ public class SpreadsheetRowTests
         using var stream = new MemoryStream();
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-        var cell = CellFactory.Create(type, value);
+        var cell = new DataCell(value).ToCellModel(type);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
@@ -231,7 +231,7 @@ public class SpreadsheetRowTests
         var options = new SpreadCheetahOptions { BufferSize = SpreadCheetahOptions.MinimumBufferSize };
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-        var cell = CellFactory.Create(type, value);
+        var cell = new DataCell(value).ToCellModel(type);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
@@ -254,7 +254,7 @@ public class SpreadsheetRowTests
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
         var value = $"{new string('a', bufferSize)} & bbb";
-        var cell = CellFactory.Create(type, value);
+        var cell = new DataCell(value).ToCellModel(type);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
@@ -277,7 +277,7 @@ public class SpreadsheetRowTests
         var options = new SpreadCheetahOptions { BufferSize = SpreadCheetahOptions.MinimumBufferSize };
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-        var cell = CellFactory.Create(type, value);
+        var cell = new DataCell(value).ToCellModel(type);
         var style = new Style { Font = { Italic = true } };
         var rowOptions = new RowOptions { DefaultStyle = style };
 
@@ -302,7 +302,7 @@ public class SpreadsheetRowTests
         using var stream = new MemoryStream();
         var options = new SpreadCheetahOptions { BufferSize = SpreadCheetahOptions.MinimumBufferSize };
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
-        var cell = CellFactory.Create(type, value);
+        var cell = new DataCell(value).ToCellModel(type);
         var style = new Style { Font = { Italic = true } };
         var worksheetOptions = new WorksheetOptions();
         worksheetOptions.Column(1).DefaultStyle = style;
@@ -329,7 +329,7 @@ public class SpreadsheetRowTests
         await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token))
         {
             await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-            var cell = CellFactory.Create(type, value);
+            var cell = new DataCell(value).ToCellModel(type);
 
             // Act
             await spreadsheet.AddRowAsync(cell, rowType);
@@ -377,7 +377,7 @@ public class SpreadsheetRowTests
         // Act
         foreach (var value in values)
         {
-            var cell = CellFactory.Create(type, value);
+            var cell = new DataCell(value).ToCellModel(type);
             await spreadsheet.AddRowAsync(cell, rowType);
         }
 
@@ -420,7 +420,7 @@ public class SpreadsheetRowTests
         await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token))
         {
             await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-            var cell = CellFactory.Create(type, initialValue);
+            var cell = new DataCell(initialValue).ToCellModel(type);
 
             // Act
             await spreadsheet.AddRowAsync(cell, rowType);
@@ -468,7 +468,7 @@ public class SpreadsheetRowTests
         await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token))
         {
             await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-            var cell = CellFactory.Create(type, initialValue);
+            var cell = new DataCell(initialValue).ToCellModel(type);
 
             // Act
             await spreadsheet.AddRowAsync(cell, rowType);
@@ -517,7 +517,7 @@ public class SpreadsheetRowTests
         await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token))
         {
             await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-            var cell = CellFactory.Create(type, initialValue);
+            var cell = new DataCell(initialValue).ToCellModel(type);
 
             // Act
             await spreadsheet.AddRowAsync(cell, rowType);
@@ -554,7 +554,7 @@ public class SpreadsheetRowTests
         await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token))
         {
             await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-            var cell = CellFactory.Create(type, value);
+            var cell = new DataCell(value).ToCellModel(type);
 
             // Act
             await spreadsheet.AddRowAsync(cell, rowType);
@@ -584,7 +584,7 @@ public class SpreadsheetRowTests
         await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token))
         {
             await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-            var cell = CellFactory.Create(type, value);
+            var cell = new DataCell(value).ToCellModel(type);
 
             // Act
             await spreadsheet.AddRowAsync(cell, rowType);
@@ -629,7 +629,7 @@ public class SpreadsheetRowTests
         await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token))
         {
             await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-            var cell = CellFactory.Create(type, initialValue);
+            var cell = new DataCell(initialValue).ToCellModel(type);
 
             // Act
             await spreadsheet.AddRowAsync(cell, rowType);
@@ -655,7 +655,7 @@ public class SpreadsheetRowTests
         await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token))
         {
             await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-            var cells = values.ConvertAll(x => CellFactory.Create(type, x));
+            var cells = values.ConvertAll(x => new DataCell(x).ToCellModel(type));
 
             // Act
             await spreadsheet.AddRowAsync(cells, rowType);
@@ -679,7 +679,7 @@ public class SpreadsheetRowTests
         var options = new SpreadCheetahOptions { BufferSize = SpreadCheetahOptions.MinimumBufferSize };
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-        var cells = values.ConvertAll(x => CellFactory.Create(type, x));
+        var cells = values.ConvertAll(x => new DataCell(x).ToCellModel(type));
 
         // Act
         await spreadsheet.AddRowAsync(cells, rowType);
@@ -707,7 +707,8 @@ public class SpreadsheetRowTests
         // Act
         foreach (var value in values)
         {
-            await spreadsheet.AddRowAsync(CellFactory.Create(type, value), rowType, rowOptions);
+            var cell = new DataCell(value).ToCellModel(type);
+            await spreadsheet.AddRowAsync(cell, rowType, rowOptions);
         }
 
         await spreadsheet.FinishAsync(Token);
@@ -732,7 +733,8 @@ public class SpreadsheetRowTests
         // Act
         foreach (var value in values)
         {
-            await spreadsheet.AddRowAsync(CellFactory.Create(type, value), rowType);
+            var cell = new DataCell(value).ToCellModel(type);
+            await spreadsheet.AddRowAsync(cell, rowType);
         }
 
         await spreadsheet.FinishAsync(Token);
@@ -816,9 +818,9 @@ public class SpreadsheetRowTests
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         var value = new string('a', options.BufferSize * 2);
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(cellType, value)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(cellType, value)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(cellType, value)).ToList();
+        var row1 = Enumerable.Range(1, 10).Select(_ => new DataCell(value).ToCellModel(cellType)).ToList();
+        var row2 = Enumerable.Range(1, 1).Select(_ => new DataCell(value).ToCellModel(cellType)).ToList();
+        var row3 = Enumerable.Range(1, 100).Select(_ => new DataCell(value).ToCellModel(cellType)).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
@@ -906,9 +908,10 @@ public class SpreadsheetRowTests
         using var stream = new MemoryStream();
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var cell = new DataCell("My value").ToCellModel(type);
 
         // Act
-        await spreadsheet.AddRowAsync(CellFactory.Create(type, "My value"), rowType, rowOptions);
+        await spreadsheet.AddRowAsync(cell, rowType, rowOptions);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
@@ -929,9 +932,10 @@ public class SpreadsheetRowTests
         using var stream = new MemoryStream();
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var cell = new DataCell("My value").ToCellModel(type);
 
         // Act
-        await spreadsheet.AddRowAsync(CellFactory.Create(type, "My value"), rowType, rowOptions);
+        await spreadsheet.AddRowAsync(cell, rowType, rowOptions);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
@@ -953,9 +957,10 @@ public class SpreadsheetRowTests
         using var stream = new MemoryStream();
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet", worksheetOptions, token: Token);
+        var cell = new DataCell("My value").ToCellModel(type);
 
         // Act
-        await spreadsheet.AddRowAsync(CellFactory.Create(type, "My value"), rowType, rowOptions);
+        await spreadsheet.AddRowAsync(cell, rowType, rowOptions);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
@@ -998,10 +1003,11 @@ public class SpreadsheetRowTests
         using var stream = new MemoryStream();
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var cell = new DataCell("My value").ToCellModel(type);
 
         // Act
         var rowOptions = new RowOptions { Hidden = hidden };
-        await spreadsheet.AddRowAsync(CellFactory.Create(type, "My value"), rowType, rowOptions);
+        await spreadsheet.AddRowAsync(cell, rowType, rowOptions);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
@@ -1019,10 +1025,11 @@ public class SpreadsheetRowTests
         using var stream = new MemoryStream();
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var cell = new DataCell("My value").ToCellModel(type);
 
         // Act
         var rowOptions = new RowOptions { Collapsed = collapsed };
-        await spreadsheet.AddRowAsync(CellFactory.Create(type, "My value"), rowType, rowOptions);
+        await spreadsheet.AddRowAsync(cell, rowType, rowOptions);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
@@ -1042,9 +1049,10 @@ public class SpreadsheetRowTests
         var fontColor = System.Drawing.Color.FromArgb(255, 255, 69);
         var style = new Style { Font = { Color = fontColor } };
         var rowOptions = new RowOptions { DefaultStyle = style };
+        var cell = new DataCell("My value").ToCellModel(type);
 
         // Act
-        await spreadsheet.AddRowAsync(CellFactory.Create(type, "My value"), rowType, rowOptions);
+        await spreadsheet.AddRowAsync(cell, rowType, rowOptions);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
@@ -1068,9 +1076,10 @@ public class SpreadsheetRowTests
         var worksheetOptions = new WorksheetOptions();
         worksheetOptions.Column(1).DefaultStyle = style;
         await spreadsheet.StartWorksheetAsync("Sheet", worksheetOptions, token: Token);
+        var cell = new DataCell("My value").ToCellModel(type);
 
         // Act
-        await spreadsheet.AddRowAsync(CellFactory.Create(type, "My value"), rowType);
+        await spreadsheet.AddRowAsync(cell, rowType);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
@@ -1263,9 +1272,10 @@ public class SpreadsheetRowTests
         var style = new Style { Font = { Color = fontColor } };
         var rowOptions = new RowOptions { DefaultStyle = style, Height = height };
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var cell = new DataCell("My value").ToCellModel(type);
 
         // Act
-        await spreadsheet.AddRowAsync(CellFactory.Create(type, "My value"), rowType, rowOptions);
+        await spreadsheet.AddRowAsync(cell, rowType, rowOptions);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
@@ -1293,9 +1303,10 @@ public class SpreadsheetRowTests
         worksheetOptions.Column(1).Hidden = true;
         worksheetOptions.Column(1).Width = width;
         await spreadsheet.StartWorksheetAsync("Sheet", worksheetOptions, Token);
+        var cell = new DataCell("My value").ToCellModel(type);
 
         // Act
-        await spreadsheet.AddRowAsync(CellFactory.Create(type, "My value"), rowType);
+        await spreadsheet.AddRowAsync(cell, rowType);
         await spreadsheet.FinishAsync(Token);
 
         // Assert

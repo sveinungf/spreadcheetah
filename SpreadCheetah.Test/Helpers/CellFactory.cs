@@ -2,100 +2,13 @@ using SpreadCheetah.Styling;
 
 namespace SpreadCheetah.Test.Helpers;
 
+// TODO: Replace objects with unions.
 internal static class CellFactory
 {
-    public static object CreateWithoutValue(CellType type) => type switch
-    {
-        CellType.Cell => new Cell(),
-        CellType.DataCell => new DataCell(),
-        CellType.StyledCell => new StyledCell(),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
-    public static object Create(CellType type, int? value) => type switch
-    {
-        CellType.Cell => new Cell(value, null),
-        CellType.DataCell => new DataCell(value),
-        CellType.StyledCell => new StyledCell(value, null),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
-    public static object Create(CellType type, long? value) => type switch
-    {
-        CellType.Cell => new Cell(value, null),
-        CellType.DataCell => new DataCell(value),
-        CellType.StyledCell => new StyledCell(value, null),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
-    public static object Create(CellType type, float? value) => type switch
-    {
-        CellType.Cell => new Cell(value, null),
-        CellType.DataCell => new DataCell(value),
-        CellType.StyledCell => new StyledCell(value, null),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
-    public static object Create(CellType type, double? value) => type switch
-    {
-        CellType.Cell => new Cell(value, null),
-        CellType.DataCell => new DataCell(value),
-        CellType.StyledCell => new StyledCell(value, null),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
-    public static object Create(CellType type, decimal? value) => type switch
-    {
-        CellType.Cell => new Cell(value, null),
-        CellType.DataCell => new DataCell(value),
-        CellType.StyledCell => new StyledCell(value, null),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
-    public static object Create(CellType type, DateTime? value) => type switch
-    {
-        CellType.Cell => new Cell(value, null),
-        CellType.DataCell => new DataCell(value),
-        CellType.StyledCell => new StyledCell(value, null),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
     public static object Create(StyledCellType type, DateTime? value, StyleId? styleId) => type switch
     {
         StyledCellType.Cell => new Cell(value, styleId),
         StyledCellType.StyledCell => new StyledCell(value, styleId),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
-    public static object Create(CellType type, bool? value) => type switch
-    {
-        CellType.Cell => new Cell(value, null),
-        CellType.DataCell => new DataCell(value),
-        CellType.StyledCell => new StyledCell(value, null),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
-    public static object Create(CellType type, string? value) => type switch
-    {
-        CellType.Cell => new Cell(value, null),
-        CellType.DataCell => new DataCell(value),
-        CellType.StyledCell => new StyledCell(value, null),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
-    public static object Create(CellType type, ReadOnlyMemory<char> value) => type switch
-    {
-        CellType.Cell => new Cell(value),
-        CellType.DataCell => new DataCell(value),
-        CellType.StyledCell => new StyledCell(value, null),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
-    public static object Create(CellType type, string? value, StyleId? styleId) => type switch
-    {
-        CellType.Cell => new Cell(value, styleId),
-        CellType.StyledCell => new StyledCell(value, styleId),
-        CellType.DataCell => new DataCell(value),
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
     };
 
