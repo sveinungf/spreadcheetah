@@ -706,7 +706,7 @@ public class SpreadsheetStyledRowTests
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
 
-        var cell = new DataCell(value).ToCellModel(type);
+        var cell = CellModel.Create(type, new DataCell(value));
         var style = new Style { Font = { Italic = true } };
         var expectedNumberFormat = withDefaultDateTimeFormat ? numberFormat : null;
         var rowOptions = new RowOptions { DefaultStyle = style };
@@ -740,7 +740,7 @@ public class SpreadsheetStyledRowTests
 
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, cancellationToken: Token);
 
-        var cell = new DataCell(value).ToCellModel(type);
+        var cell = CellModel.Create(type, new DataCell(value));
         var style = new Style { Font = { Italic = true } };
         var expectedNumberFormat = withDefaultDateTimeFormat ? numberFormat : null;
         var worksheetOptions = new WorksheetOptions();
