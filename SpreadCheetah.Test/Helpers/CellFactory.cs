@@ -12,13 +12,6 @@ internal static class CellFactory
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
     };
 
-    public static object Create(StyledCellType type, string? value, StyleId? styleId) => type switch
-    {
-        StyledCellType.Cell => new Cell(value, styleId),
-        StyledCellType.StyledCell => new StyledCell(value, styleId),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-    };
-
     public static object Create(StyledCellType styledCellType, CellValueType valueType, bool isNull, StyleId? styleId, out object? value)
     {
         var cellType = styledCellType.ToCellType();
