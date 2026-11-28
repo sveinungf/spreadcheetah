@@ -1,6 +1,22 @@
-## Projects are multi-targeted — only build and test .NET 11
+## Projects are multi-targeted — build per-project, run only .NET 11
 
-The projects target multiple frameworks (`netstandard2.0;net8.0;net10.0;net11.0`, plus `net472`/`net48` for the test and benchmark projects). In this environment only `net11.0` can be built and executed — the other runtimes are not installed (and `net472`/`net48` would need `mono`). Always pin the TFM when building or running tests, e.g. `-f net11.0`. Do not attempt to build or test the other TFMs.
+Most projects target multiple frameworks (`netstandard2.0;net8.0;net10.0;net11.0`, plus `net472`/`net48` in the test and benchmark projects). **All TFMs build here** — the targeting packs and .NET Framework reference assemblies are in the NuGet cache. But only the .NET 11 runtime is installed, so only `net11.0` output can be *executed* (`net472`/`net48` would need `mono`; `net8.0`/`net10.0` their runtimes).
+
+**Do not build the solution with `-f net11.0`** — `dotnet build SpreadCheetah.slnx -f net11.0` applies the flag to every project and fails with `NETSDK1005` on the single-TFM ones:
+
+- `SpreadCheetah.SourceGenerator` — `netstandard2.0` only
+- `SpreadCheetah.SourceGenerator.SnapshotTest` — `net10.0` only
+- `SpreadCheetah.SourceGenerator.CSharp8Test` — `net472` only
+
+Build per-project instead: multi-target projects get `-f net11.0`; single-TFM ones build with no `-f`:
+
+```bash
+dotnet build SpreadCheetah/SpreadCheetah.csproj -f net11.0
+dotnet build SpreadCheetah.SourceGenerator/SpreadCheetah.SourceGenerator.csproj
+dotnet build SpreadCheetah.SourceGenerator.SnapshotTest/SpreadCheetah.SourceGenerator.SnapshotTest.csproj
+```
+
+(`SpreadCheetah.SourceGenerator.CSharp8Test` also builds — it targets `net472`, with two harmless SPCH1013 warnings — but its output can't run here.)
 
 ## Build the test projects in Debug, not Release
 
@@ -9,7 +25,7 @@ The projects target multiple frameworks (`netstandard2.0;net8.0;net10.0;net11.0`
 Consequence: building `SpreadCheetah.Test` / `SpreadCheetah.TestHelpers` with `-c Release` fails. These are NOT pre-existing or library bugs — they are purely the missing internals in Release. Use Debug for anything test-related:
 
 ```bash
-dotnet build SpreadCheetah.Test/SpreadCheetah.Test.csproj -c Debug
+dotnet build SpreadCheetah.Test/SpreadCheetah.Test.csproj -c Debug -f net11.0
 ```
 
 The main `SpreadCheetah` library itself builds fine in both configurations.
