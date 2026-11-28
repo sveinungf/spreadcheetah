@@ -1350,15 +1350,11 @@ public class SpreadsheetStyledRowTests
         var style = new Style { Fill = { Color = Color.LightSeaGreen } };
         var styleId = spreadsheet.AddStyle(style);
 
-        CellModel CreateCellModel()
-        {
-            var cellValue = CellValue.Create(valueType, isNull);
-            return CellModel.Create(cellType, cellValue.ToDataCell(valueType), styleId);
-        }
-
-        var row1 = Enumerable.Range(1, 10).Select(_ => CreateCellModel()).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CreateCellModel()).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CreateCellModel()).ToList();
+        var cellValue = CellValue.Create(valueType, isNull);
+        var cell = CellModel.Create(cellType, cellValue.ToDataCell(valueType), styleId);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
@@ -1415,10 +1411,10 @@ public class SpreadsheetStyledRowTests
         var style = new Style();
         style.Fill.Color = Color.Thistle;
         var styleId = spreadsheet.AddStyle(style);
-
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellModel.Create(cellType, new DataCell(value), styleId)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellModel.Create(cellType, new DataCell(value), styleId)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellModel.Create(cellType, new DataCell(value), styleId)).ToList();
+        var cell = CellModel.Create(cellType, new DataCell(value), styleId);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         // Act
         await spreadsheet.StartWorksheetAsync("Sheet1", token: Token);
@@ -1458,10 +1454,10 @@ public class SpreadsheetStyledRowTests
         var style = new Style();
         style.Fill.Color = Color.Thistle;
         var styleId = spreadsheet.AddStyle(style);
-
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellModel.Create(cellType, new DataCell(value), styleId)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellModel.Create(cellType, new DataCell(value), styleId)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellModel.Create(cellType, new DataCell(value), styleId)).ToList();
+        var cell = CellModel.Create(cellType, new DataCell(value), styleId);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);

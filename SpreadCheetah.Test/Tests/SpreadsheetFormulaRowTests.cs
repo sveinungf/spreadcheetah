@@ -5,7 +5,6 @@ using SpreadCheetah.Styling;
 using SpreadCheetah.Test.Extensions;
 using SpreadCheetah.Test.Helpers;
 using SpreadCheetah.Worksheets;
-using System.Globalization;
 using CellValue = SpreadCheetah.Test.Helpers.CellValue;
 using Color = System.Drawing.Color;
 using OpenXmlCell = DocumentFormat.OpenXml.Spreadsheet.Cell;
@@ -499,9 +498,11 @@ public class SpreadsheetFormulaRowTests
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         var formula = new Formula("SUM(A1,A2)");
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
+        var value = CellValue.Create(valueType, isNull);
+        var cell = CellFactory.Create(formula, valueType, value);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
@@ -560,13 +561,13 @@ public class SpreadsheetFormulaRowTests
         var options = new SpreadCheetahOptions { WriteCellReferenceAttributes = true };
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         var formula = new Formula("SUM(A1,A2)");
-        var style = new Style();
-        style.Fill.Color = Color.SaddleBrown;
-        var styleId = spreadsheet.AddStyle(style);
+        var styleId = spreadsheet.AddStyle(new Style { Fill = { Color = Color.SaddleBrown } });
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
+        var cellValue = CellValue.Create(valueType, isNull);
+        var cell = CellFactory.Create(formula, valueType, cellValue, styleId);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
@@ -621,9 +622,11 @@ public class SpreadsheetFormulaRowTests
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         var formula = new Formula(FormulaGenerator.Generate(options.BufferSize * 2));
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
+        var cellValue = CellValue.Create(valueType, isNull);
+        var cell = CellFactory.Create(formula, valueType, cellValue);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
@@ -674,9 +677,11 @@ public class SpreadsheetFormulaRowTests
         style.Fill.Color = Color.LightGoldenrodYellow;
         var styleId = spreadsheet.AddStyle(style);
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
+        var cellValue = CellValue.Create(valueType, isNull);
+        var cell = CellFactory.Create(formula, valueType, cellValue, styleId);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);

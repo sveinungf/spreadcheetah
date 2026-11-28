@@ -762,15 +762,11 @@ public class SpreadsheetRowTests
         var options = new SpreadCheetahOptions { DefaultDateTimeFormat = null, WriteCellReferenceAttributes = true };
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
 
-        CellModel CreateCellModel()
-        {
-            var cellValue = CellValue.Create(valueType, isNull);
-            return CellModel.Create(cellType, cellValue.ToDataCell(valueType));
-        }
-
-        var row1 = Enumerable.Range(1, 10).Select(_ => CreateCellModel()).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CreateCellModel()).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CreateCellModel()).ToList();
+        var cellValue = CellValue.Create(valueType, isNull);
+        var cell = CellModel.Create(cellType, cellValue.ToDataCell(valueType));
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
@@ -825,9 +821,10 @@ public class SpreadsheetRowTests
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         var value = new string('a', options.BufferSize * 2);
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellModel.Create(cellType, new DataCell(value))).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellModel.Create(cellType, new DataCell(value))).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellModel.Create(cellType, new DataCell(value))).ToList();
+        var cell = CellModel.Create(cellType, new DataCell(value));
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
