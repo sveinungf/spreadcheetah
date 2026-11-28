@@ -187,20 +187,20 @@ public class SpreadsheetFormulaRowTests
         var styleId = spreadsheet.AddStyle(style);
 
         var formula = new Formula(formulaText);
-        var cell = CellFactory.Create(formula, cachedValueType, cachedValueIsNull, styleId, out var cachedValue);
+        var cachedValue = CellValue.Create(cachedValueType, cachedValueIsNull);
+        var cell = CellFactory.Create(formula, cachedValueType, cachedValue, styleId);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
-        SpreadsheetAssert.Valid(stream);
-        using var workbook = new XLWorkbook(stream);
-        var worksheet = workbook.Worksheets.Single();
-        var actualCell = worksheet.Cell(1, 1);
-        Assert.Equal(formulaText, actualCell.FormulaA1);
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualCell = sheet["A1"];
+        Assert.Equal(formulaText, actualCell.Formula);
         Assert.Equal(italic, actualCell.Style.Font.Italic);
-        Assert.Equal(cachedValue.GetExpectedCachedValueAsString(), actualCell.CachedValue.ToString(CultureInfo.InvariantCulture));
+        Assert.NotNull(actualCell.CachedFormulaValue);
+        Assert.EqualCellValue(cachedValue, actualCell.CachedFormulaValue);
     }
 
     [Theory]
@@ -340,20 +340,18 @@ public class SpreadsheetFormulaRowTests
         var styleId = withStyle ? spreadsheet.AddStyle(new Style { Font = { Italic = true } }) : null;
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
         var formula = new Formula(formulaText);
-        var cell = CellFactory.Create(formula, cachedValueType, cachedValueIsNull, styleId, out var cachedValue);
+        var cachedValue = CellValue.Create(cachedValueType, cachedValueIsNull);
+        var cell = CellFactory.Create(formula, cachedValueType, cachedValue, styleId);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
-        SpreadsheetAssert.Valid(stream);
-        using var workbook = new XLWorkbook(stream);
-        var worksheet = workbook.Worksheets.Single();
-        var actualCell = worksheet.Cell(1, 1);
-        Assert.Equal(formulaText, actualCell.FormulaA1);
-        Assert.Equal(cachedValue.GetExpectedCachedValueAsString(), actualCell.CachedValue.ToString(CultureInfo.InvariantCulture));
-        Assert.Equal(cachedValueType.GetExpectedDefaultNumberFormat() ?? "", actualCell.Style.NumberFormat.Format);
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualCell = sheet["A1"];
+        Assert.Equal(formulaText, actualCell.Formula);
+        Assert.Equal(cachedValueType.GetExpectedDefaultNumberFormat(), actualCell.Style.NumberFormat.CustomFormat);
     }
 
     [Theory, CombinatorialData]
