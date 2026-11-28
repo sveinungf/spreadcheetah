@@ -1347,8 +1347,7 @@ public class SpreadsheetStyledRowTests
         using var stream = new MemoryStream();
         var options = new SpreadCheetahOptions { BufferSize = SpreadCheetahOptions.MinimumBufferSize, WriteCellReferenceAttributes = true };
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
-        var style = new Style();
-        style.Fill.Color = Color.LightSeaGreen;
+        var style = new Style { Fill = { Color = Color.LightSeaGreen } };
         var styleId = spreadsheet.AddStyle(style);
 
         CellModel CreateCellModel()
