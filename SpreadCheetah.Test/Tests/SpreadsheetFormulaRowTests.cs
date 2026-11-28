@@ -2,9 +2,11 @@ using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using SpreadCheetah.Styling;
+using SpreadCheetah.Test.Extensions;
 using SpreadCheetah.Test.Helpers;
 using SpreadCheetah.Worksheets;
 using System.Globalization;
+using CellValue = SpreadCheetah.Test.Helpers.CellValue;
 using Color = System.Drawing.Color;
 using OpenXmlCell = DocumentFormat.OpenXml.Spreadsheet.Cell;
 using SpreadsheetAssert = SpreadCheetah.TestHelpers.SpreadsheetAssert;
@@ -125,27 +127,24 @@ public class SpreadsheetFormulaRowTests
     {
         // Arrange
         const string formulaText = "SUM(A1,A2)";
-        object? cachedValue;
         using var stream = new MemoryStream();
-        await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token))
-        {
-            await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-            var formula = new Formula(formulaText);
-            var cell = CellFactory.Create(formula, valueType, isNull, null, out cachedValue);
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var formula = new Formula(formulaText);
+        var cachedValue = CellValue.Create(valueType, isNull);
+        var cell = CellFactory.Create(formula, valueType, cachedValue);
 
-            // Act
-            await spreadsheet.AddRowAsync(cell, rowType);
-            await spreadsheet.FinishAsync(Token);
-        }
+        // Act
+        await spreadsheet.AddRowAsync(cell, rowType);
+        await spreadsheet.FinishAsync(Token);
 
         // Assert
-        SpreadsheetAssert.Valid(stream);
-        using var workbook = new XLWorkbook(stream);
-        var worksheet = workbook.Worksheets.Single();
-        var actualCell = worksheet.Cell(1, 1);
-        Assert.Equal(formulaText, actualCell.FormulaA1);
-        Assert.Equal(cachedValue.GetExpectedCachedValueAsString(), actualCell.CachedValue.ToString(CultureInfo.InvariantCulture));
-        Assert.Equal(valueType.GetExpectedDefaultNumberFormat() ?? "", actualCell.Style.NumberFormat.Format);
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualCell = sheet["A1"];
+        Assert.Equal(formulaText, actualCell.Formula);
+        Assert.NotNull(actualCell.CachedFormulaValue);
+        Assert.EqualCellValue(cachedValue, actualCell.CachedFormulaValue);
+        Assert.Equal(valueType.GetExpectedDefaultNumberFormat(), actualCell.Style.NumberFormat.CustomFormat);
     }
 
     [Fact]

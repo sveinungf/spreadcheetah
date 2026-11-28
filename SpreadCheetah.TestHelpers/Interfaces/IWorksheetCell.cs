@@ -9,4 +9,5 @@ public interface IWorksheetCell
     DateTime? DateTimeValue { get; }
     IStyle Style { get; }
     string? Formula { get; }
+    IWorksheetCellValue? CachedFormulaValue { get; }
 }

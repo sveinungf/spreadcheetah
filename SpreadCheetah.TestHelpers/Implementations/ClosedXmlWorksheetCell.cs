@@ -18,4 +18,8 @@ internal sealed class ClosedXmlWorksheetCell(IXLCell cell) : IWorksheetCell
     public IStyle Style => ClosedXmlStyle.Create(cell.Style);
 
     public string? Formula => cell.FormulaA1;
+
+    public IWorksheetCellValue? CachedFormulaValue => cell.HasFormula
+        ? new ClosedXmlWorksheetCellValue(cell.CachedValue)
+        : null;
 }
