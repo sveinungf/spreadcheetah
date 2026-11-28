@@ -5,21 +5,6 @@ namespace SpreadCheetah.Test.Helpers;
 
 internal static class SpreadsheetExtensions
 {
-    // TODO: Remove.
-    public static ValueTask AddRowAsync(this Spreadsheet spreadsheet, object obj, RowCollectionType rowType, RowOptions? options = null)
-    {
-        return spreadsheet.AddRowAsync([obj], rowType, options);
-    }
-
-    // TODO: Remove.
-    public static ValueTask AddRowAsync(this Spreadsheet spreadsheet, IList<object> obj, RowCollectionType rowType, RowOptions? options = null) => obj[0] switch
-    {
-        Cell => spreadsheet.AddRowAsync(obj.Cast<Cell>(), rowType, options),
-        DataCell => spreadsheet.AddRowAsync(obj.Cast<DataCell>(), rowType, options),
-        StyledCell => spreadsheet.AddRowAsync(obj.Cast<StyledCell>(), rowType, options),
-        _ => throw new ArgumentOutOfRangeException(nameof(obj), obj, null)
-    };
-
     public static ValueTask AddRowAsync(this Spreadsheet spreadsheet, CellModel cell, RowCollectionType rowType, RowOptions? options = null)
     {
         return cell switch
