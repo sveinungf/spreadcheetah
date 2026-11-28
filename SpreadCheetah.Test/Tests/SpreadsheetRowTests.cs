@@ -7,6 +7,7 @@ using SpreadCheetah.Test.Helpers;
 using SpreadCheetah.Worksheets;
 using System.IO.Compression;
 using CellType = SpreadCheetah.Test.Helpers.CellType;
+using CellValue = SpreadCheetah.Test.Helpers.CellValue;
 using OpenXmlCell = DocumentFormat.OpenXml.Spreadsheet.Cell;
 using OpenXmlCellValue = DocumentFormat.OpenXml.Spreadsheet.CellValues;
 using SpreadsheetAssert = SpreadCheetah.TestHelpers.SpreadsheetAssert;
@@ -761,9 +762,15 @@ public class SpreadsheetRowTests
         var options = new SpreadCheetahOptions { DefaultDateTimeFormat = null, WriteCellReferenceAttributes = true };
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(cellType, valueType, isNull, null, out var _)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(cellType, valueType, isNull, null, out var _)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(cellType, valueType, isNull, null, out var _)).ToList();
+        CellModel CreateCellModel()
+        {
+            var cellValue = CellValue.Create(valueType, isNull);
+            return CellModel.Create(cellType, cellValue.ToDataCell(valueType));
+        }
+
+        var row1 = Enumerable.Range(1, 10).Select(_ => CreateCellModel()).ToList();
+        var row2 = Enumerable.Range(1, 1).Select(_ => CreateCellModel()).ToList();
+        var row3 = Enumerable.Range(1, 100).Select(_ => CreateCellModel()).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);

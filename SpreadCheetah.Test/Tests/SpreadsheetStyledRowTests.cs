@@ -99,7 +99,8 @@ public class SpreadsheetStyledRowTests
         style.Font.Bold = true;
         var styleId = spreadsheet.AddStyle(style);
         var cellValue = CellValue.Create(valueType, isNull);
-        var styledCell = CellModel.Create(cellType, valueType, cellValue, styleId);
+        var dataCell = cellValue.ToDataCell(valueType);
+        var styledCell = CellModel.Create(cellType, dataCell, styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -1350,9 +1351,15 @@ public class SpreadsheetStyledRowTests
         style.Fill.Color = Color.LightSeaGreen;
         var styleId = spreadsheet.AddStyle(style);
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(cellType, valueType, isNull, styleId, out var _)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(cellType, valueType, isNull, styleId, out var _)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(cellType, valueType, isNull, styleId, out var _)).ToList();
+        CellModel CreateCellModel()
+        {
+            var cellValue = CellValue.Create(valueType, isNull);
+            return CellModel.Create(cellType, cellValue.ToDataCell(valueType), styleId);
+        }
+
+        var row1 = Enumerable.Range(1, 10).Select(_ => CreateCellModel()).ToList();
+        var row2 = Enumerable.Range(1, 1).Select(_ => CreateCellModel()).ToList();
+        var row3 = Enumerable.Range(1, 100).Select(_ => CreateCellModel()).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
