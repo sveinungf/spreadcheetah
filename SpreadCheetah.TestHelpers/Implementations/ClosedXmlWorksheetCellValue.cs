@@ -8,7 +8,7 @@ namespace SpreadCheetah.TestHelpers.Implementations;
 internal sealed class ClosedXmlWorksheetCellValue(XLCellValue value)
     : IWorksheetCellValue
 {
-    public bool IsNull => value.TryConvert(out Blank _);
+    public bool IsNull => value.IsBlank;
     public bool? BoolValue => IsNull ? null : GetBoolValue();
     public int? IntValue => IsNull ? null : GetIntValue();
     public long? LongValue => IsNull ? null : GetLongValue();
@@ -53,7 +53,7 @@ internal sealed class ClosedXmlWorksheetCellValue(XLCellValue value)
     private long GetLongValue()
     {
         var doubleValue = GetDoubleValue();
-        if (!double.IsInteger(doubleValue) || doubleValue is < long.MinValue or > long.MaxValue)
+        if (!double.IsInteger(doubleValue) || doubleValue is < long.MinValue or >= long.MaxValue)
             throw new InvalidCastException($"Value '{value}' is not an integer");
 
         return (long)doubleValue;

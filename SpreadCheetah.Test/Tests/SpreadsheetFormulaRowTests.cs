@@ -350,6 +350,8 @@ public class SpreadsheetFormulaRowTests
         using var sheet = SpreadsheetAssert.SingleSheet(stream);
         var actualCell = sheet["A1"];
         Assert.Equal(formulaText, actualCell.Formula);
+        Assert.NotNull(actualCell.CachedFormulaValue);
+        Assert.EqualCellValue(cachedValue, actualCell.CachedFormulaValue);
         Assert.Equal(cachedValueType.GetExpectedDefaultNumberFormat(), actualCell.Style.NumberFormat.CustomFormat);
     }
 
