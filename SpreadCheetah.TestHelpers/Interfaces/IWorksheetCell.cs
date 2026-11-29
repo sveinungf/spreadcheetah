@@ -7,6 +7,7 @@ public interface IWorksheetCell
     double? DoubleValue { get; }
     string? StringValue { get; }
     DateTime? DateTimeValue { get; }
+    IWorksheetCellValue Value { get; }
     IStyle Style { get; }
     string? Formula { get; }
     IWorksheetCellValue? CachedFormulaValue { get; }

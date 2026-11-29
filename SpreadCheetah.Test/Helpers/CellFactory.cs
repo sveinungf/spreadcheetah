@@ -4,28 +4,23 @@ namespace SpreadCheetah.Test.Helpers;
 
 internal static class CellFactory
 {
-    public static Cell Create(Formula formula, CellValueType valueType, CellValue value, StyleId? styleId = null) => value switch
+    public static Cell Create(Formula formula, CellValue value, StyleId? styleId = null) => value switch
     {
+        NullableValue<int> { Value: { } intValue } => new Cell(formula, intValue, styleId),
+        NullableValue<int> => new Cell(formula, null as int?, styleId),
+        NullableValue<long> { Value: { } longValue } => new Cell(formula, longValue, styleId),
+        NullableValue<long> => new Cell(formula, null as long?, styleId),
+        NullableValue<float> { Value: { } floatValue } => new Cell(formula, floatValue, styleId),
+        NullableValue<float> => new Cell(formula, null as float?, styleId),
+        NullableValue<double> { Value: { } doubleValue } => new Cell(formula, doubleValue, styleId),
+        NullableValue<double> => new Cell(formula, null as double?, styleId),
+        NullableValue<decimal> { Value: { } decimalValue } => new Cell(formula, decimalValue, styleId),
+        NullableValue<decimal> => new Cell(formula, null as decimal?, styleId),
+        NullableValue<bool> { Value: { } boolValue } => new Cell(formula, boolValue, styleId),
+        NullableValue<bool> => new Cell(formula, null as bool?, styleId),
+        NullableValue<DateTime> { Value: { } dateTimeValue } => new Cell(formula, dateTimeValue, styleId),
+        NullableValue<DateTime> => new Cell(formula, null as DateTime?, styleId),
         string s => new Cell(formula, s, styleId),
-        int i => new Cell(formula, i, styleId),
-        long l => new Cell(formula, l, styleId),
-        float f => new Cell(formula, f, styleId),
-        double d => new Cell(formula, d, styleId),
-        decimal m => new Cell(formula, m, styleId),
-        bool b => new Cell(formula, b, styleId),
-        DateTime dt => new Cell(formula, dt, styleId),
-        null => valueType switch
-        {
-            CellValueType.BoolFalse => new Cell(formula, null as bool?, styleId),
-            CellValueType.BoolTrue => new Cell(formula, null as bool?, styleId),
-            CellValueType.DateTime => new Cell(formula, null as DateTime?, styleId),
-            CellValueType.Decimal => new Cell(formula, null as decimal?, styleId),
-            CellValueType.Double => new Cell(formula, null as double?, styleId),
-            CellValueType.Float => new Cell(formula, null as float?, styleId),
-            CellValueType.Int => new Cell(formula, null as int?, styleId),
-            CellValueType.Long => new Cell(formula, null as long?, styleId),
-            CellValueType.String => new Cell(formula, null as string, styleId),
-            _ => throw new ArgumentOutOfRangeException(nameof(valueType), valueType, null)
-        }
+        null => new Cell(formula, null as string, styleId)
     };
 }

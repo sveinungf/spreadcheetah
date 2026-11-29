@@ -763,7 +763,7 @@ public class SpreadsheetRowTests
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
 
         var cellValue = CellValue.Create(valueType, isNull);
-        var cell = CellModel.Create(cellType, cellValue.ToDataCell(valueType));
+        var cell = CellModel.Create(cellType, cellValue.ToDataCell());
         var row1 = Enumerable.Repeat(cell, 10).ToList();
         var row2 = Enumerable.Repeat(cell, 1).ToList();
         var row3 = Enumerable.Repeat(cell, 100).ToList();

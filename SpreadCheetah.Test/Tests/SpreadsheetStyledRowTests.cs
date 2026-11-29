@@ -8,7 +8,6 @@ using SpreadCheetah.Test.Helpers;
 using SpreadCheetah.TestHelpers.Extensions;
 using SpreadCheetah.TestHelpers.TestData;
 using SpreadCheetah.Worksheets;
-using System.Globalization;
 using System.IO.Compression;
 using Alignment = SpreadCheetah.Styling.Alignment;
 using Border = SpreadCheetah.Styling.Border;
@@ -99,7 +98,7 @@ public class SpreadsheetStyledRowTests
         style.Font.Bold = true;
         var styleId = spreadsheet.AddStyle(style);
         var cellValue = CellValue.Create(valueType, isNull);
-        var dataCell = cellValue.ToDataCell(valueType);
+        var dataCell = cellValue.ToDataCell();
         var styledCell = CellModel.Create(cellType, dataCell, styleId);
 
         // Act
@@ -107,12 +106,10 @@ public class SpreadsheetStyledRowTests
         await spreadsheet.FinishAsync(Token);
 
         // Assert
-        SpreadsheetAssert.Valid(stream);
-        using var workbook = new XLWorkbook(stream);
-        var worksheet = workbook.Worksheets.Single();
-        var actualCell = worksheet.Cell(1, 1);
-        Assert.Equal(isNull, actualCell.Value.IsBlank);
-        Assert.Equal(cellValue.Value?.ToString() ?? "", actualCell.Value.ToString(CultureInfo.CurrentCulture), ignoreCase: true);
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualCell = sheet["A1"];
+        Assert.Equal(isNull, actualCell.Value.IsNull);
+        Assert.EqualCellValue(cellValue, actualCell.Value);
         Assert.True(actualCell.Style.Font.Bold);
     }
 
@@ -1351,7 +1348,7 @@ public class SpreadsheetStyledRowTests
         var styleId = spreadsheet.AddStyle(style);
 
         var cellValue = CellValue.Create(valueType, isNull);
-        var cell = CellModel.Create(cellType, cellValue.ToDataCell(valueType), styleId);
+        var cell = CellModel.Create(cellType, cellValue.ToDataCell(), styleId);
         var row1 = Enumerable.Repeat(cell, 10).ToList();
         var row2 = Enumerable.Repeat(cell, 1).ToList();
         var row3 = Enumerable.Repeat(cell, 100).ToList();

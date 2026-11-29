@@ -131,7 +131,7 @@ public class SpreadsheetFormulaRowTests
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
         var formula = new Formula(formulaText);
         var cachedValue = CellValue.Create(valueType, isNull);
-        var cell = CellFactory.Create(formula, valueType, cachedValue);
+        var cell = CellFactory.Create(formula, cachedValue);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
@@ -187,7 +187,7 @@ public class SpreadsheetFormulaRowTests
 
         var formula = new Formula(formulaText);
         var cachedValue = CellValue.Create(cachedValueType, cachedValueIsNull);
-        var cell = CellFactory.Create(formula, cachedValueType, cachedValue, styleId);
+        var cell = CellFactory.Create(formula, cachedValue, styleId);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
@@ -340,7 +340,7 @@ public class SpreadsheetFormulaRowTests
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
         var formula = new Formula(formulaText);
         var cachedValue = CellValue.Create(cachedValueType, cachedValueIsNull);
-        var cell = CellFactory.Create(formula, cachedValueType, cachedValue, styleId);
+        var cell = CellFactory.Create(formula, cachedValue, styleId);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
@@ -501,7 +501,7 @@ public class SpreadsheetFormulaRowTests
         var formula = new Formula("SUM(A1,A2)");
 
         var value = CellValue.Create(valueType, isNull);
-        var cell = CellFactory.Create(formula, valueType, value);
+        var cell = CellFactory.Create(formula, value);
         var row1 = Enumerable.Repeat(cell, 10).ToList();
         var row2 = Enumerable.Repeat(cell, 1).ToList();
         var row3 = Enumerable.Repeat(cell, 100).ToList();
@@ -566,7 +566,7 @@ public class SpreadsheetFormulaRowTests
         var styleId = spreadsheet.AddStyle(new Style { Fill = { Color = Color.SaddleBrown } });
 
         var cellValue = CellValue.Create(valueType, isNull);
-        var cell = CellFactory.Create(formula, valueType, cellValue, styleId);
+        var cell = CellFactory.Create(formula, cellValue, styleId);
         var row1 = Enumerable.Repeat(cell, 10).ToList();
         var row2 = Enumerable.Repeat(cell, 1).ToList();
         var row3 = Enumerable.Repeat(cell, 100).ToList();
@@ -625,7 +625,7 @@ public class SpreadsheetFormulaRowTests
         var formula = new Formula(FormulaGenerator.Generate(options.BufferSize * 2));
 
         var cellValue = CellValue.Create(valueType, isNull);
-        var cell = CellFactory.Create(formula, valueType, cellValue);
+        var cell = CellFactory.Create(formula, cellValue);
         var row1 = Enumerable.Repeat(cell, 10).ToList();
         var row2 = Enumerable.Repeat(cell, 1).ToList();
         var row3 = Enumerable.Repeat(cell, 100).ToList();
@@ -680,7 +680,7 @@ public class SpreadsheetFormulaRowTests
         var styleId = spreadsheet.AddStyle(style);
 
         var cellValue = CellValue.Create(valueType, isNull);
-        var cell = CellFactory.Create(formula, valueType, cellValue, styleId);
+        var cell = CellFactory.Create(formula, cellValue, styleId);
         var row1 = Enumerable.Repeat(cell, 10).ToList();
         var row2 = Enumerable.Repeat(cell, 1).ToList();
         var row3 = Enumerable.Repeat(cell, 100).ToList();

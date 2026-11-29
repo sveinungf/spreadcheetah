@@ -12,15 +12,15 @@ internal static class AssertExtensions
         {
             _ = expected switch
             {
-                bool boolValue => AssertEqual(boolValue, actual.BoolValue),
-                int intValue => AssertEqual(intValue, actual.IntValue),
-                long longValue => AssertEqual(longValue, actual.LongValue),
-                float floatValue => AssertEqual(floatValue, actual.FloatValue),
-                double doubleValue => AssertEqual(doubleValue, actual.DoubleValue),
-                decimal decimalValue => AssertEqual((double)decimalValue, actual.DoubleValue),
+                NullableValue<bool> { Value: { } boolValue } => AssertEqual(boolValue, actual.BoolValue),
+                NullableValue<int> { Value: { } intValue } => AssertEqual(intValue, actual.IntValue),
+                NullableValue<long> { Value: { } longValue } => AssertEqual(longValue, actual.LongValue),
+                NullableValue<float> { Value: { } floatValue } => AssertEqual(floatValue, actual.FloatValue),
+                NullableValue<double> { Value: { } doubleValue } => AssertEqual(doubleValue, actual.DoubleValue),
+                NullableValue<decimal> { Value: { } decimalValue } => AssertEqual((double)decimalValue, actual.DoubleValue),
+                NullableValue<DateTime> { Value: { } dateTimeValue } => AssertEqual(dateTimeValue, actual.DateTimeValue),
                 string stringValue => AssertEqual(stringValue, actual.StringValue),
-                DateTime dateTimeValue => AssertEqual(dateTimeValue, actual.DateTimeValue),
-                null => AssertTrue(actual.IsNull)
+                _ => AssertTrue(actual.IsNull)
             };
         }
 #pragma warning restore CA1508 // Avoid dead conditional code

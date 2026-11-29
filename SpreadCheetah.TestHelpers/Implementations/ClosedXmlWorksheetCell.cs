@@ -15,6 +15,8 @@ internal sealed class ClosedXmlWorksheetCell(IXLCell cell) : IWorksheetCell
 
     public DateTime? DateTimeValue => cell.TryGetValue<double>(out var value) ? DateTime.FromOADate(value) : null;
 
+    public IWorksheetCellValue Value => new ClosedXmlWorksheetCellValue(cell.Value);
+
     public IStyle Style => ClosedXmlStyle.Create(cell.Style);
 
     public string? Formula => cell.FormulaA1;
