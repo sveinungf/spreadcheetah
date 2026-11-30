@@ -35,24 +35,4 @@ internal readonly union CellValue(
 
     private static NullableValue<T> CreateValue<T>(T value) where T : struct => new(value);
     private static NullableValue<T> CreateNullValue<T>() where T : struct => new(null);
-
-    public DataCell ToDataCell() => this switch
-    {
-        NullableValue<int> { Value: { } intValue } => new DataCell(intValue),
-        NullableValue<int> => new DataCell(null as int?),
-        NullableValue<long> { Value: { } longValue } => new DataCell(longValue),
-        NullableValue<long> => new DataCell(null as long?),
-        NullableValue<float> { Value: { } floatValue } => new DataCell(floatValue),
-        NullableValue<float> => new DataCell(null as float?),
-        NullableValue<double> { Value: { } doubleValue } => new DataCell(doubleValue),
-        NullableValue<double> => new DataCell(null as double?),
-        NullableValue<decimal> { Value: { } decimalValue } => new DataCell(decimalValue),
-        NullableValue<decimal> => new DataCell(null as decimal?),
-        NullableValue<bool> { Value: { } boolValue } => new DataCell(boolValue),
-        NullableValue<bool> => new DataCell(null as bool?),
-        NullableValue<DateTime> { Value: { } dateTimeValue } => new DataCell(dateTimeValue),
-        NullableValue<DateTime> => new DataCell(null as DateTime?),
-        string s => new DataCell(s),
-        null => new DataCell(null as string)
-    };
 }
