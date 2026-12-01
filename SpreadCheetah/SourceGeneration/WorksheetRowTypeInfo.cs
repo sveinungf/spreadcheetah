@@ -10,13 +10,17 @@ namespace SpreadCheetah.SourceGeneration;
 public abstract class WorksheetRowTypeInfo<T>
 {
     private readonly Func<WorksheetOptions>? _worksheetOptionsFactory;
-    private WorksheetOptions? _worksheetOptionsInstance;
 
     /// <summary>
     /// A cached instance of <see cref="WorksheetOptions"/>. The instance should not be mutated.
     /// It is only accessible internally because the type is mutable.
     /// </summary>
-    internal WorksheetOptions WorksheetOptionsInstance => _worksheetOptionsInstance ??= CreateWorksheetOptions();
+    internal WorksheetOptions WorksheetOptionsInstance => field ??= CreateWorksheetOptions();
+
+    /// <summary>
+    /// Gets the number of columns in the worksheet row type.
+    /// </summary>
+    public int NumberOfColumns { get; }
 
     /// <summary>
     /// Creates a new instance of <see cref="WorksheetOptions"/> with column widths set by <see cref="ColumnWidthAttribute"/>.
@@ -44,6 +48,7 @@ public abstract class WorksheetRowTypeInfo<T>
     public Func<Spreadsheet, IEnumerable<T>, CancellationToken, ValueTask> RowRangeHandler { get; }
 
     private protected WorksheetRowTypeInfo(
+        int numberOfColumns,
         Func<Spreadsheet, StyleId?, CancellationToken, ValueTask> headerHandler,
         Func<Spreadsheet, T, CancellationToken, ValueTask> rowHandler,
         Func<Spreadsheet, IEnumerable<T>, CancellationToken, ValueTask> rowRangeHandler,
@@ -51,9 +56,11 @@ public abstract class WorksheetRowTypeInfo<T>
         Func<Spreadsheet, WorksheetRowDependencyInfo>? createWorksheetRowDependencyInfo)
     {
         _worksheetOptionsFactory = worksheetOptionsFactory;
+        NumberOfColumns = numberOfColumns;
         CreateWorksheetRowDependencyInfo = createWorksheetRowDependencyInfo;
         HeaderHandler = headerHandler;
         RowHandler = rowHandler;
         RowRangeHandler = rowRangeHandler;
+        NumberOfColumns = numberOfColumns;
     }
 }

@@ -15,10 +15,17 @@ public static class WorksheetRowMetadataServices
     /// Creates metadata for a row type.
     /// </summary>
     public static WorksheetRowTypeInfo<T> CreateObjectInfo<T>(
+        int numberOfColumns,
         Func<Spreadsheet, StyleId?, CancellationToken, ValueTask> headerHandler,
         Func<Spreadsheet, T, CancellationToken, ValueTask> rowHandler,
         Func<Spreadsheet, IEnumerable<T>, CancellationToken, ValueTask> rowRangeHandler,
         Func<WorksheetOptions>? worksheetOptionsFactory = null,
         Func<Spreadsheet, WorksheetRowDependencyInfo>? createWorksheetRowDependencyInfo = null)
-        => new WorksheetRowTypeInfoInternal<T>(headerHandler, rowHandler, rowRangeHandler, worksheetOptionsFactory, createWorksheetRowDependencyInfo);
+        => new WorksheetRowTypeInfoInternal<T>(
+            numberOfColumns,
+            headerHandler,
+            rowHandler,
+            rowRangeHandler,
+            worksheetOptionsFactory,
+            createWorksheetRowDependencyInfo);
 }
