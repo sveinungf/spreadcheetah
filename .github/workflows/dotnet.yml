@@ -39,4 +39,4 @@ jobs:
       uses: EnricoMi/publish-unit-test-result-action/windows@v2
       if: always()
       with:
-        files: ${{ github.workspace }}/**/*.trx
+        files: TestResults/merged/*.trx

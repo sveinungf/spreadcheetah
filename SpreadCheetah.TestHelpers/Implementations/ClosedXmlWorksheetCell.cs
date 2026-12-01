@@ -5,17 +5,23 @@ namespace SpreadCheetah.TestHelpers.Implementations;
 
 internal sealed class ClosedXmlWorksheetCell(IXLCell cell) : IWorksheetCell
 {
-    public int? IntValue => cell.GetValue<int?>();
+    public int? IntValue => Value.IntValue;
 
-    public decimal? DecimalValue => cell.GetValue<decimal?>();
+    public decimal? DecimalValue => (decimal?)Value.DoubleValue;
 
-    public double? DoubleValue => cell.GetValue<double?>();
+    public double? DoubleValue => Value.DoubleValue;
 
-    public string? StringValue => cell.Value.IsBlank ? null : cell.GetText();
+    public string? StringValue => Value.StringValue;
 
-    public DateTime? DateTimeValue => cell.TryGetValue<double>(out var value) ? DateTime.FromOADate(value) : null;
+    public DateTime? DateTimeValue => Value.DateTimeValue;
+
+    public IWorksheetCellValue Value => new ClosedXmlWorksheetCellValue(cell.Value);
 
     public IStyle Style => ClosedXmlStyle.Create(cell.Style);
 
     public string? Formula => cell.FormulaA1;
+
+    public IWorksheetCellValue? CachedFormulaValue => cell.HasFormula
+        ? new ClosedXmlWorksheetCellValue(cell.CachedValue)
+        : null;
 }

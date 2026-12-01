@@ -284,8 +284,9 @@ public class SpreadsheetTests
         using var stream = new MemoryStream();
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet 1", token: Token);
+        var cell = new DataCell("Value");
 
-        foreach (var row in Enumerable.Range(1, rowsAdded).Select(_ => new DataCell("Value")))
+        foreach (var row in Enumerable.Repeat(cell, rowsAdded))
         {
             await spreadsheet.AddRowAsync([row], Token);
         }
@@ -307,15 +308,16 @@ public class SpreadsheetTests
         using var stream = new MemoryStream();
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet 1", token: Token);
+        var cell = new DataCell("Value");
 
-        foreach (var row in Enumerable.Range(1, 5).Select(_ => new DataCell("Value")))
+        foreach (var row in Enumerable.Repeat(cell, 5))
         {
             await spreadsheet.AddRowAsync([row], Token);
         }
 
         await spreadsheet.StartWorksheetAsync("Sheet 2", token: Token);
 
-        foreach (var row in Enumerable.Range(1, rowsAdded).Select(_ => new DataCell("Value")))
+        foreach (var row in Enumerable.Repeat(cell, rowsAdded))
         {
             await spreadsheet.AddRowAsync([row], Token);
         }

@@ -170,14 +170,11 @@ internal static class TestHelper
         }
 
         static Dictionary<string, ImmutableArray<IncrementalGeneratorRunStep>> GetTrackedSteps(
-            GeneratorDriverRunResult runResult, string[] trackingNames)
-        {
-            return runResult
+            GeneratorDriverRunResult runResult, string[] trackingNames) => runResult
                 .Results[0] // We're only running a single generator, so this is safe
                 .TrackedSteps // Get the pipeline outputs
                 .Where(step => trackingNames.Contains(step.Key, StringComparer.Ordinal))
-                .ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal);
-        }
+                .ToDictionary(StringComparer.Ordinal);
     }
 
     private static void AssertEqual(

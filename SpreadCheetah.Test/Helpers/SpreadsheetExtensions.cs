@@ -5,28 +5,26 @@ namespace SpreadCheetah.Test.Helpers;
 
 internal static class SpreadsheetExtensions
 {
-    public static ValueTask AddRowAsync(this Spreadsheet spreadsheet, Cell cell, RowCollectionType rowType, RowOptions? options = null)
+    public static ValueTask AddRowAsync(this Spreadsheet spreadsheet, CellModel cell, RowCollectionType rowType, RowOptions? options = null)
     {
-        return spreadsheet.AddRowAsync([cell], rowType, options);
+        return cell switch
+        {
+            Cell c => spreadsheet.AddRowAsync([c], rowType, options),
+            DataCell dc => spreadsheet.AddRowAsync([dc], rowType, options),
+            StyledCell sc => spreadsheet.AddRowAsync([sc], rowType, options)
+        };
     }
 
-    public static ValueTask AddRowAsync(this Spreadsheet spreadsheet, DataCell cell, RowCollectionType rowType, RowOptions? options = null)
+    public static ValueTask AddRowAsync(this Spreadsheet spreadsheet, IList<CellModel> cells, RowCollectionType rowType, RowOptions? options = null)
     {
-        return spreadsheet.AddRowAsync([cell], rowType, options);
+        var objs = cells.Select(x => x.Value);
+        return cells[0] switch
+        {
+            Cell => spreadsheet.AddRowAsync(objs.Cast<Cell>(), rowType, options),
+            DataCell => spreadsheet.AddRowAsync(objs.Cast<DataCell>(), rowType, options),
+            StyledCell => spreadsheet.AddRowAsync(objs.Cast<StyledCell>(), rowType, options)
+        };
     }
-
-    public static ValueTask AddRowAsync(this Spreadsheet spreadsheet, object obj, RowCollectionType rowType, RowOptions? options = null)
-    {
-        return spreadsheet.AddRowAsync([obj], rowType, options);
-    }
-
-    public static ValueTask AddRowAsync(this Spreadsheet spreadsheet, IList<object> obj, RowCollectionType rowType, RowOptions? options = null) => obj[0] switch
-    {
-        Cell => spreadsheet.AddRowAsync(obj.Cast<Cell>(), rowType, options),
-        DataCell => spreadsheet.AddRowAsync(obj.Cast<DataCell>(), rowType, options),
-        StyledCell => spreadsheet.AddRowAsync(obj.Cast<StyledCell>(), rowType, options),
-        _ => throw new ArgumentOutOfRangeException(nameof(obj), obj, null)
-    };
 
     public static ValueTask AddRowAsync(this Spreadsheet spreadsheet, IEnumerable<Cell> cells, RowCollectionType rowType, RowOptions? options = null) => options switch
     {

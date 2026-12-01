@@ -2,9 +2,10 @@ using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using SpreadCheetah.Styling;
+using SpreadCheetah.Test.Extensions;
 using SpreadCheetah.Test.Helpers;
 using SpreadCheetah.Worksheets;
-using System.Globalization;
+using CellValue = SpreadCheetah.Test.Helpers.CellValue;
 using Color = System.Drawing.Color;
 using OpenXmlCell = DocumentFormat.OpenXml.Spreadsheet.Cell;
 using SpreadsheetAssert = SpreadCheetah.TestHelpers.SpreadsheetAssert;
@@ -125,27 +126,24 @@ public class SpreadsheetFormulaRowTests
     {
         // Arrange
         const string formulaText = "SUM(A1,A2)";
-        object? cachedValue;
         using var stream = new MemoryStream();
-        await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token))
-        {
-            await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
-            var formula = new Formula(formulaText);
-            var cell = CellFactory.Create(formula, valueType, isNull, null, out cachedValue);
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var formula = new Formula(formulaText);
+        var cachedValue = CellValue.Create(valueType, isNull);
+        var cell = CellFactory.Create(formula, cachedValue);
 
-            // Act
-            await spreadsheet.AddRowAsync(cell, rowType);
-            await spreadsheet.FinishAsync(Token);
-        }
+        // Act
+        await spreadsheet.AddRowAsync(cell, rowType);
+        await spreadsheet.FinishAsync(Token);
 
         // Assert
-        SpreadsheetAssert.Valid(stream);
-        using var workbook = new XLWorkbook(stream);
-        var worksheet = workbook.Worksheets.Single();
-        var actualCell = worksheet.Cell(1, 1);
-        Assert.Equal(formulaText, actualCell.FormulaA1);
-        Assert.Equal(cachedValue.GetExpectedCachedValueAsString(), actualCell.CachedValue.ToString(CultureInfo.InvariantCulture));
-        Assert.Equal(valueType.GetExpectedDefaultNumberFormat() ?? "", actualCell.Style.NumberFormat.Format);
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualCell = sheet["A1"];
+        Assert.Equal(formulaText, actualCell.Formula);
+        Assert.NotNull(actualCell.CachedFormulaValue);
+        Assert.EqualCellValue(cachedValue, actualCell.CachedFormulaValue);
+        Assert.Equal(valueType.GetExpectedDefaultNumberFormat(), actualCell.Style.NumberFormat.CustomFormat);
     }
 
     [Fact]
@@ -188,20 +186,20 @@ public class SpreadsheetFormulaRowTests
         var styleId = spreadsheet.AddStyle(style);
 
         var formula = new Formula(formulaText);
-        var cell = CellFactory.Create(formula, cachedValueType, cachedValueIsNull, styleId, out var cachedValue);
+        var cachedValue = CellValue.Create(cachedValueType, cachedValueIsNull);
+        var cell = CellFactory.Create(formula, cachedValue, styleId);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
-        SpreadsheetAssert.Valid(stream);
-        using var workbook = new XLWorkbook(stream);
-        var worksheet = workbook.Worksheets.Single();
-        var actualCell = worksheet.Cell(1, 1);
-        Assert.Equal(formulaText, actualCell.FormulaA1);
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualCell = sheet["A1"];
+        Assert.Equal(formulaText, actualCell.Formula);
         Assert.Equal(italic, actualCell.Style.Font.Italic);
-        Assert.Equal(cachedValue.GetExpectedCachedValueAsString(), actualCell.CachedValue.ToString(CultureInfo.InvariantCulture));
+        Assert.NotNull(actualCell.CachedFormulaValue);
+        Assert.EqualCellValue(cachedValue, actualCell.CachedFormulaValue);
     }
 
     [Theory]
@@ -341,20 +339,20 @@ public class SpreadsheetFormulaRowTests
         var styleId = withStyle ? spreadsheet.AddStyle(new Style { Font = { Italic = true } }) : null;
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
         var formula = new Formula(formulaText);
-        var cell = CellFactory.Create(formula, cachedValueType, cachedValueIsNull, styleId, out var cachedValue);
+        var cachedValue = CellValue.Create(cachedValueType, cachedValueIsNull);
+        var cell = CellFactory.Create(formula, cachedValue, styleId);
 
         // Act
         await spreadsheet.AddRowAsync(cell, rowType);
         await spreadsheet.FinishAsync(Token);
 
         // Assert
-        SpreadsheetAssert.Valid(stream);
-        using var workbook = new XLWorkbook(stream);
-        var worksheet = workbook.Worksheets.Single();
-        var actualCell = worksheet.Cell(1, 1);
-        Assert.Equal(formulaText, actualCell.FormulaA1);
-        Assert.Equal(cachedValue.GetExpectedCachedValueAsString(), actualCell.CachedValue.ToString(CultureInfo.InvariantCulture));
-        Assert.Equal(cachedValueType.GetExpectedDefaultNumberFormat() ?? "", actualCell.Style.NumberFormat.Format);
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualCell = sheet["A1"];
+        Assert.Equal(formulaText, actualCell.Formula);
+        Assert.NotNull(actualCell.CachedFormulaValue);
+        Assert.EqualCellValue(cachedValue, actualCell.CachedFormulaValue);
+        Assert.Equal(cachedValueType.GetExpectedDefaultNumberFormat(), actualCell.Style.NumberFormat.CustomFormat);
     }
 
     [Theory, CombinatorialData]
@@ -502,9 +500,11 @@ public class SpreadsheetFormulaRowTests
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         var formula = new Formula("SUM(A1,A2)");
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
+        var value = CellValue.Create(valueType, isNull);
+        var cell = CellFactory.Create(formula, value);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
@@ -563,13 +563,13 @@ public class SpreadsheetFormulaRowTests
         var options = new SpreadCheetahOptions { WriteCellReferenceAttributes = true };
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         var formula = new Formula("SUM(A1,A2)");
-        var style = new Style();
-        style.Fill.Color = Color.SaddleBrown;
-        var styleId = spreadsheet.AddStyle(style);
+        var styleId = spreadsheet.AddStyle(new Style { Fill = { Color = Color.SaddleBrown } });
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
+        var cellValue = CellValue.Create(valueType, isNull);
+        var cell = CellFactory.Create(formula, cellValue, styleId);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
@@ -624,9 +624,11 @@ public class SpreadsheetFormulaRowTests
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
         var formula = new Formula(FormulaGenerator.Generate(options.BufferSize * 2));
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(formula, valueType, isNull, null, out var _)).ToList();
+        var cellValue = CellValue.Create(valueType, isNull);
+        var cell = CellFactory.Create(formula, cellValue);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
@@ -677,9 +679,11 @@ public class SpreadsheetFormulaRowTests
         style.Fill.Color = Color.LightGoldenrodYellow;
         var styleId = spreadsheet.AddStyle(style);
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(formula, valueType, isNull, styleId, out var _)).ToList();
+        var cellValue = CellValue.Create(valueType, isNull);
+        var cell = CellFactory.Create(formula, cellValue, styleId);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);

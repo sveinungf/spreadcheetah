@@ -8,11 +8,11 @@ using SpreadCheetah.Test.Helpers;
 using SpreadCheetah.TestHelpers.Extensions;
 using SpreadCheetah.TestHelpers.TestData;
 using SpreadCheetah.Worksheets;
-using System.Globalization;
 using System.IO.Compression;
 using Alignment = SpreadCheetah.Styling.Alignment;
 using Border = SpreadCheetah.Styling.Border;
 using CellType = SpreadCheetah.Test.Helpers.CellType;
+using CellValue = SpreadCheetah.Test.Helpers.CellValue;
 using Color = System.Drawing.Color;
 using DiagonalBorder = SpreadCheetah.Styling.DiagonalBorder;
 using Fill = SpreadCheetah.Styling.Fill;
@@ -90,29 +90,25 @@ public class SpreadsheetStyledRowTests
     public async Task Spreadsheet_AddRow_StyledCellWithValue(CellValueType valueType, bool isNull, StyledCellType cellType, RowCollectionType rowType)
     {
         // Arrange
-        object? value;
         using var stream = new MemoryStream();
-        await using (var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token))
-        {
-            await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
 
-            var style = new Style();
-            style.Font.Bold = true;
-            var styleId = spreadsheet.AddStyle(style);
-            var styledCell = CellFactory.Create(cellType, valueType, isNull, styleId, out value);
+        var style = new Style();
+        style.Font.Bold = true;
+        var styleId = spreadsheet.AddStyle(style);
+        var cellValue = CellValue.Create(valueType, isNull);
+        var styledCell = CellModel.Create(cellType, cellValue, styleId);
 
-            // Act
-            await spreadsheet.AddRowAsync(styledCell, rowType);
-            await spreadsheet.FinishAsync(Token);
-        }
+        // Act
+        await spreadsheet.AddRowAsync(styledCell, rowType);
+        await spreadsheet.FinishAsync(Token);
 
         // Assert
-        SpreadsheetAssert.Valid(stream);
-        using var workbook = new XLWorkbook(stream);
-        var worksheet = workbook.Worksheets.Single();
-        var actualCell = worksheet.Cell(1, 1);
-        Assert.Equal(isNull, actualCell.Value.IsBlank);
-        Assert.Equal(value?.ToString() ?? "", actualCell.Value.ToString(CultureInfo.CurrentCulture), ignoreCase: true);
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualCell = sheet["A1"];
+        Assert.Equal(isNull, actualCell.Value.IsNull);
+        Assert.EqualCellValue(cellValue, actualCell.Value);
         Assert.True(actualCell.Style.Font.Bold);
     }
 
@@ -128,7 +124,7 @@ public class SpreadsheetStyledRowTests
         var style = new Style();
         style.Font.Bold = bold;
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, cellValue, styleId);
+        var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -155,8 +151,8 @@ public class SpreadsheetStyledRowTests
         style.Font.Bold = bold;
         var styleId = spreadsheet.AddStyle(style);
 
-        var firstCell = CellFactory.Create(type, firstCellValue, styleId);
-        var secondCell = CellFactory.Create(type, secondCellValue, styleId);
+        var firstCell = CellModel.Create(type, new CellValue(firstCellValue), styleId);
+        var secondCell = CellModel.Create(type, new CellValue(secondCellValue), styleId);
 
         // Act
         await spreadsheet.AddRowAsync([firstCell, secondCell], rowType);
@@ -186,8 +182,8 @@ public class SpreadsheetStyledRowTests
         style.Font.Bold = true;
         var styleId = spreadsheet.AddStyle(style);
 
-        var firstCell = CellFactory.Create(type, firstCellValue, firstCellBold ? styleId : null);
-        var secondCell = CellFactory.Create(type, secondCellValue, firstCellBold ? null : styleId);
+        var firstCell = CellModel.Create(type, new CellValue(firstCellValue), firstCellBold ? styleId : null);
+        var secondCell = CellModel.Create(type, new CellValue(secondCellValue), firstCellBold ? null : styleId);
 
         // Act
         await spreadsheet.AddRowAsync([firstCell, secondCell], rowType);
@@ -215,7 +211,7 @@ public class SpreadsheetStyledRowTests
         var style = new Style();
         style.Font.Italic = italic;
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, cellValue, styleId);
+        var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -240,7 +236,7 @@ public class SpreadsheetStyledRowTests
         var style = new Style();
         style.Font.Strikethrough = strikethrough;
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, cellValue, styleId);
+        var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -264,7 +260,7 @@ public class SpreadsheetStyledRowTests
         var style = new Style();
         style.Font.Underline = underline;
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, cellValue, styleId);
+        var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -292,7 +288,7 @@ public class SpreadsheetStyledRowTests
             var style = new Style();
             style.Font.Size = size;
             var styleId = spreadsheet.AddStyle(style);
-            var styledCell = CellFactory.Create(type, cellValue, styleId);
+            var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
             // Act
             await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -322,7 +318,7 @@ public class SpreadsheetStyledRowTests
             var style = new Style();
             style.Font.Color = color;
             var styleId = spreadsheet.AddStyle(style);
-            var styledCell = CellFactory.Create(type, cellValue, styleId);
+            var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
             // Act
             await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -352,7 +348,7 @@ public class SpreadsheetStyledRowTests
             var style = new Style();
             style.Fill.Color = color;
             var styleId = spreadsheet.AddStyle(style);
-            var styledCell = CellFactory.Create(type, cellValue, styleId);
+            var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
             // Act
             await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -394,7 +390,7 @@ public class SpreadsheetStyledRowTests
         var style = new Style();
         style.Font.Name = fontName;
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, cellValue, styleId);
+        var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -489,7 +485,7 @@ public class SpreadsheetStyledRowTests
         const string cellFontName = "Arial";
         var style = new Style { Font = { Name = cellFontName } };
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, "Value", styleId);
+        var styledCell = CellModel.Create(type, new CellValue("Value"), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, RowCollectionType.List);
@@ -517,7 +513,7 @@ public class SpreadsheetStyledRowTests
 
         var style = new Style { Font = { Size = size } };
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, "Value", styleId);
+        var styledCell = CellModel.Create(type, new CellValue("Value"), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, RowCollectionType.List);
@@ -563,7 +559,7 @@ public class SpreadsheetStyledRowTests
             var style = new Style { NumberFormat = numberFormat };
 #pragma warning restore CS0618 // Type or member is obsolete
             var styleId = spreadsheet.AddStyle(style);
-            var styledCell = CellFactory.Create(type, cellValue, styleId);
+            var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
             // Act
             await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -607,7 +603,7 @@ public class SpreadsheetStyledRowTests
             var style = new Style { NumberFormat = numberFormat };
 #pragma warning restore CS0618 // Type or member is obsolete
             var styleId = spreadsheet.AddStyle(style);
-            var styledCell = CellFactory.Create(type, cellValue, styleId);
+            var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
             // Act
             await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -641,7 +637,7 @@ public class SpreadsheetStyledRowTests
         {
             await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
 
-            var cells = styles.Select(x => CellFactory.Create(type, cellValue, spreadsheet.AddStyle(x))).ToList();
+            var cells = styles.Select(x => CellModel.Create(type, new CellValue(cellValue), spreadsheet.AddStyle(x))).ToList();
 
             // Act
             await spreadsheet.AddRowAsync(cells, rowType);
@@ -673,7 +669,8 @@ public class SpreadsheetStyledRowTests
 
         var style = new Style { Font = { Italic = true } };
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, value, styleId);
+        var cellValue = new CellValue(new NullableValue<DateTime>(value));
+        var styledCell = CellModel.Create(type, cellValue, styleId);
         var expectedNumberFormat = withDefaultDateTimeFormat ? NumberFormats.DateTimeSortable : null;
 
         // Act
@@ -706,7 +703,8 @@ public class SpreadsheetStyledRowTests
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, cancellationToken: Token);
         await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
 
-        var cell = CellFactory.Create(type, value);
+        var cellValue = new CellValue(new NullableValue<DateTime>(value));
+        var cell = CellModel.Create(type, cellValue);
         var style = new Style { Font = { Italic = true } };
         var expectedNumberFormat = withDefaultDateTimeFormat ? numberFormat : null;
         var rowOptions = new RowOptions { DefaultStyle = style };
@@ -740,7 +738,8 @@ public class SpreadsheetStyledRowTests
 
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, cancellationToken: Token);
 
-        var cell = CellFactory.Create(type, value);
+        var cellValue = new CellValue(new NullableValue<DateTime>(value));
+        var cell = CellModel.Create(type, cellValue);
         var style = new Style { Font = { Italic = true } };
         var expectedNumberFormat = withDefaultDateTimeFormat ? numberFormat : null;
         var worksheetOptions = new WorksheetOptions();
@@ -838,7 +837,8 @@ public class SpreadsheetStyledRowTests
             style.Format = NumberFormat.Custom(explicitNumberFormat);
 
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, value, styleId);
+        var cellValue = new CellValue(new NullableValue<DateTime>(value));
+        var styledCell = CellModel.Create(type, cellValue, styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -864,7 +864,7 @@ public class SpreadsheetStyledRowTests
         var format = new string('"', 255);
         var style = new Style { Format = NumberFormat.Custom(format) };
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, "Foo", styleId);
+        var styledCell = CellModel.Create(type, new CellValue("Foo"), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -887,7 +887,7 @@ public class SpreadsheetStyledRowTests
 
         var style = new Style { Border = new Border { Left = new EdgeBorder { BorderStyle = borderStyle } } };
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, cellValue, styleId);
+        var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -929,7 +929,7 @@ public class SpreadsheetStyledRowTests
                 }
             };
             var styleId = spreadsheet.AddStyle(style);
-            var styledCell = CellFactory.Create(type, cellValue, styleId);
+            var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
             // Act
             await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -977,7 +977,7 @@ public class SpreadsheetStyledRowTests
             }
         };
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, cellValue, styleId);
+        var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -1043,7 +1043,7 @@ public class SpreadsheetStyledRowTests
         var style = new Style();
         style.Alignment.Horizontal = alignment;
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, cellValue, styleId);
+        var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -1071,7 +1071,7 @@ public class SpreadsheetStyledRowTests
         var style = new Style();
         style.Alignment.Vertical = alignment;
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, cellValue, styleId);
+        var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -1108,7 +1108,7 @@ public class SpreadsheetStyledRowTests
         };
 
         var styleId = spreadsheet.AddStyle(style);
-        var styledCell = CellFactory.Create(type, cellValue, styleId);
+        var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
         // Act
         await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -1149,7 +1149,7 @@ public class SpreadsheetStyledRowTests
             style.Font.Strikethrough = formatting;
             style.Format = formatting ? NumberFormat.Standard(StandardNumberFormat.Percent) : null;
             var styleId = spreadsheet.AddStyle(style);
-            var styledCell = CellFactory.Create(type, cellValue, styleId);
+            var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
             // Act
             await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -1205,7 +1205,7 @@ public class SpreadsheetStyledRowTests
                 };
 
                 var styleId = spreadsheet.AddStyle(style);
-                return CellFactory.Create(type, x.Value, styleId);
+                return CellModel.Create(type, new CellValue(x.Value), styleId);
             }).ToList();
 
             // Act
@@ -1251,13 +1251,13 @@ public class SpreadsheetStyledRowTests
         // Act
         if (firstRowStyled)
         {
-            await spreadsheet.AddRowAsync(CellFactory.Create(type, firstCellValue, styleId), rowType);
+            await spreadsheet.AddRowAsync(CellModel.Create(type, new CellValue(firstCellValue), styleId), rowType);
             await spreadsheet.AddRowAsync(new DataCell(secondCellValue), rowType);
         }
         else
         {
             await spreadsheet.AddRowAsync(new DataCell(firstCellValue), rowType);
-            await spreadsheet.AddRowAsync(CellFactory.Create(type, secondCellValue, styleId), rowType);
+            await spreadsheet.AddRowAsync(CellModel.Create(type, new CellValue(secondCellValue), styleId), rowType);
         }
 
         await spreadsheet.FinishAsync(Token);
@@ -1347,13 +1347,14 @@ public class SpreadsheetStyledRowTests
         using var stream = new MemoryStream();
         var options = new SpreadCheetahOptions { BufferSize = SpreadCheetahOptions.MinimumBufferSize, WriteCellReferenceAttributes = true };
         await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
-        var style = new Style();
-        style.Fill.Color = Color.LightSeaGreen;
+        var style = new Style { Fill = { Color = Color.LightSeaGreen } };
         var styleId = spreadsheet.AddStyle(style);
 
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(cellType, valueType, isNull, styleId, out var _)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(cellType, valueType, isNull, styleId, out var _)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(cellType, valueType, isNull, styleId, out var _)).ToList();
+        var cellValue = CellValue.Create(valueType, isNull);
+        var cell = CellModel.Create(cellType, cellValue, styleId);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
@@ -1410,10 +1411,10 @@ public class SpreadsheetStyledRowTests
         var style = new Style();
         style.Fill.Color = Color.Thistle;
         var styleId = spreadsheet.AddStyle(style);
-
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(cellType, value, styleId)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(cellType, value, styleId)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(cellType, value, styleId)).ToList();
+        var cell = CellModel.Create(cellType, new CellValue(value), styleId);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         // Act
         await spreadsheet.StartWorksheetAsync("Sheet1", token: Token);
@@ -1453,10 +1454,10 @@ public class SpreadsheetStyledRowTests
         var style = new Style();
         style.Fill.Color = Color.Thistle;
         var styleId = spreadsheet.AddStyle(style);
-
-        var row1 = Enumerable.Range(1, 10).Select(_ => CellFactory.Create(cellType, value, styleId)).ToList();
-        var row2 = Enumerable.Range(1, 1).Select(_ => CellFactory.Create(cellType, value, styleId)).ToList();
-        var row3 = Enumerable.Range(1, 100).Select(_ => CellFactory.Create(cellType, value, styleId)).ToList();
+        var cell = CellModel.Create(cellType, new CellValue(value), styleId);
+        var row1 = Enumerable.Repeat(cell, 10).ToList();
+        var row2 = Enumerable.Repeat(cell, 1).ToList();
+        var row3 = Enumerable.Repeat(cell, 100).ToList();
 
         var expectedRow1Refs = CellReferenceFactory.RowReferences(1, 10);
         var expectedRow2Refs = CellReferenceFactory.RowReferences(2, 1);
@@ -1507,7 +1508,7 @@ public class SpreadsheetStyledRowTests
 
             var style = new Style { Format = NumberFormat.Standard(numberFormat) };
             var styleId = spreadsheet.AddStyle(style);
-            var styledCell = CellFactory.Create(type, cellValue, styleId);
+            var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
             // Act
             await spreadsheet.AddRowAsync(styledCell, rowType);
@@ -1577,7 +1578,7 @@ public class SpreadsheetStyledRowTests
 
             var style = new Style { Format = NumberFormat.Custom(numberFormat) };
             var styleId = spreadsheet.AddStyle(style);
-            var styledCell = CellFactory.Create(type, cellValue, styleId);
+            var styledCell = CellModel.Create(type, new CellValue(cellValue), styleId);
 
             // Act
             await spreadsheet.AddRowAsync(styledCell, rowType);
