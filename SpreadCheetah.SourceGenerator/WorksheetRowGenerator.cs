@@ -236,7 +236,8 @@ public class WorksheetRowGenerator : IIncrementalGenerator
                     public WorksheetRowTypeInfo<{{rowType.FullName}}> {{rowType.Name}} => _{{rowType.Name}}
             """);
 
-        if (rowType.Properties.Count == 0)
+        var properties = rowType.Properties;
+        if (properties.Count == 0)
         {
             sb.AppendLine($$"""
                         ??= EmptyWorksheetRowContext.CreateTypeInfo<{{rowType.FullName}}>();
@@ -245,13 +246,12 @@ public class WorksheetRowGenerator : IIncrementalGenerator
             return;
         }
 
-        var properties = rowType.Properties;
         var doGenerateCreateWorksheetOptions = rowType.DefaultColumnWidth is not null || properties.Any(static x => x.ColumnWidth is not null);
         var doGenerateCreateWorksheetRowDependencyInfo = properties.Any(static x => x.HasStyle);
 
         sb.Append(FormattableString.Invariant($$"""
                         ??= WorksheetRowMetadataServices.CreateObjectInfo<{{rowType.FullName}}>(
-                            AddHeaderRow{{typeIndex}}Async, AddAsRowAsync, AddRangeAsRowsAsync
+                            {{properties.Count}}, AddHeaderRow{{typeIndex}}Async, AddAsRowAsync, AddRangeAsRowsAsync
             """));
 
         if (doGenerateCreateWorksheetOptions)
