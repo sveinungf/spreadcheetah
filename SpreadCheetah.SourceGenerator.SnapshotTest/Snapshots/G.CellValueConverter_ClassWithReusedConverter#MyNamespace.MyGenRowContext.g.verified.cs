@@ -34,7 +34,7 @@ namespace MyNamespace
         /// </summary>
         public WorksheetRowTypeInfo<MyNamespace.ClassWithReusedConverter> ClassWithReusedConverter => _ClassWithReusedConverter
             ??= WorksheetRowMetadataServices.CreateObjectInfo<MyNamespace.ClassWithReusedConverter>(
-                AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
+                3, AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
 
         private static async ValueTask AddHeaderRow0Async(SpreadCheetah.Spreadsheet spreadsheet, SpreadCheetah.Styling.StyleId? styleId, CancellationToken token)
         {

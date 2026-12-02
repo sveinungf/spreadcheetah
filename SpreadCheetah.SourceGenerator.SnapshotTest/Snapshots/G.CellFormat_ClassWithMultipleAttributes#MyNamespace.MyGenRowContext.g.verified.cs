@@ -32,7 +32,7 @@ namespace MyNamespace
         /// </summary>
         public WorksheetRowTypeInfo<MyNamespace.ClassWithCellFormat> ClassWithCellFormat => _ClassWithCellFormat
             ??= WorksheetRowMetadataServices.CreateObjectInfo<MyNamespace.ClassWithCellFormat>(
-                AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null, CreateWorksheetRowDependencyInfo0);
+                4, AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null, CreateWorksheetRowDependencyInfo0);
 
         private static WorksheetRowDependencyInfo CreateWorksheetRowDependencyInfo0(Spreadsheet spreadsheet)
         {

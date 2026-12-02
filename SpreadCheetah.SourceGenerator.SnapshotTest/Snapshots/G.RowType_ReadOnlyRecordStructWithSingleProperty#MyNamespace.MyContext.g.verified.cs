@@ -32,7 +32,7 @@ namespace MyNamespace
         /// </summary>
         public WorksheetRowTypeInfo<MyNamespace.MyReadOnlyRecordStruct> MyReadOnlyRecordStruct => _MyReadOnlyRecordStruct
             ??= WorksheetRowMetadataServices.CreateObjectInfo<MyNamespace.MyReadOnlyRecordStruct>(
-                AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
+                1, AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
 
         private static async ValueTask AddHeaderRow0Async(SpreadCheetah.Spreadsheet spreadsheet, SpreadCheetah.Styling.StyleId? styleId, CancellationToken token)
         {

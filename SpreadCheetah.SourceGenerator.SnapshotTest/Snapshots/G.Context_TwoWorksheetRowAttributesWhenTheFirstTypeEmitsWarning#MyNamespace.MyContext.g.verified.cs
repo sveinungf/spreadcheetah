@@ -32,7 +32,7 @@ namespace MyNamespace
         /// </summary>
         public WorksheetRowTypeInfo<MyNamespace.RecordA> RecordA => _RecordA
             ??= WorksheetRowMetadataServices.CreateObjectInfo<MyNamespace.RecordA>(
-                AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
+                1, AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
 
         private static async ValueTask AddHeaderRow0Async(SpreadCheetah.Spreadsheet spreadsheet, SpreadCheetah.Styling.StyleId? styleId, CancellationToken token)
         {
@@ -121,7 +121,7 @@ namespace MyNamespace
         /// </summary>
         public WorksheetRowTypeInfo<MyNamespace.RecordB> RecordB => _RecordB
             ??= WorksheetRowMetadataServices.CreateObjectInfo<MyNamespace.RecordB>(
-                AddHeaderRow1Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
+                1, AddHeaderRow1Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
 
         private static async ValueTask AddHeaderRow1Async(SpreadCheetah.Spreadsheet spreadsheet, SpreadCheetah.Styling.StyleId? styleId, CancellationToken token)
         {

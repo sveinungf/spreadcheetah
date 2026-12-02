@@ -12,7 +12,7 @@ public static class EmptyWorksheetRowContext
     /// Creates metadata for a type without valid publicly visible getters.
     /// Should not be used directly.
     /// </summary>
-    public static WorksheetRowTypeInfo<T> CreateTypeInfo<T>() => WorksheetRowMetadataServices.CreateObjectInfo<T>(AddHeaderRowAsync, AddAsRowAsync, AddRangeAsRowsAsync);
+    public static WorksheetRowTypeInfo<T> CreateTypeInfo<T>() => WorksheetRowMetadataServices.CreateObjectInfo<T>(0, AddHeaderRowAsync, AddAsRowAsync, AddRangeAsRowsAsync);
 
     private static ValueTask AddHeaderRowAsync(Spreadsheet spreadsheet, StyleId? _, CancellationToken token)
     {
