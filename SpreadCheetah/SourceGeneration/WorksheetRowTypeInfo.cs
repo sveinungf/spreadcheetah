@@ -66,6 +66,5 @@ public abstract class WorksheetRowTypeInfo<T>
         HeaderHandler = headerHandler;
         RowHandler = rowHandler;
         RowRangeHandler = rowRangeHandler;
-        NumberOfColumns = numberOfColumns;
     }
 }
