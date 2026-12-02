@@ -33,7 +33,7 @@ namespace MyNamespace
         /// </summary>
         public WorksheetRowTypeInfo<MyNamespace.Person> Person => _Person
             ??= WorksheetRowMetadataServices.CreateObjectInfo<MyNamespace.Person>(
-                AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
+                1, AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
 
         private static async ValueTask AddHeaderRow0Async(SpreadCheetah.Spreadsheet spreadsheet, SpreadCheetah.Styling.StyleId? styleId, CancellationToken token)
         {
@@ -122,7 +122,7 @@ namespace MyNamespace
         /// </summary>
         public WorksheetRowTypeInfo<MyNamespace.Car> Car => _Car
             ??= WorksheetRowMetadataServices.CreateObjectInfo<MyNamespace.Car>(
-                AddHeaderRow1Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
+                1, AddHeaderRow1Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
 
         private static async ValueTask AddHeaderRow1Async(SpreadCheetah.Spreadsheet spreadsheet, SpreadCheetah.Styling.StyleId? styleId, CancellationToken token)
         {

@@ -32,7 +32,7 @@ namespace MyNamespace
         /// </summary>
         public WorksheetRowTypeInfo<MyNamespace.ClassWithDefaultColumnWidth> ClassWithDefaultColumnWidth => _ClassWithDefaultColumnWidth
             ??= WorksheetRowMetadataServices.CreateObjectInfo<MyNamespace.ClassWithDefaultColumnWidth>(
-                AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, CreateWorksheetOptions0);
+                2, AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, CreateWorksheetOptions0);
 
         private static SpreadCheetah.Worksheets.WorksheetOptions CreateWorksheetOptions0()
         {

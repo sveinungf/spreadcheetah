@@ -33,7 +33,7 @@ namespace MyNamespace
         /// </summary>
         public WorksheetRowTypeInfo<MyNamespace.ClassWithConverterOnComplexProperty> ClassWithConverterOnComplexProperty => _ClassWithConverterOnComplexProperty
             ??= WorksheetRowMetadataServices.CreateObjectInfo<MyNamespace.ClassWithConverterOnComplexProperty>(
-                AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null, CreateWorksheetRowDependencyInfo0);
+                2, AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null, CreateWorksheetRowDependencyInfo0);
 
         private static WorksheetRowDependencyInfo CreateWorksheetRowDependencyInfo0(Spreadsheet spreadsheet)
         {

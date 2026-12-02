@@ -32,7 +32,7 @@ namespace MyNamespace
         /// </summary>
         public WorksheetRowTypeInfo<MyNamespace.ClassWithMultipleCellValueTruncate> ClassWithMultipleCellValueTruncate => _ClassWithMultipleCellValueTruncate
             ??= WorksheetRowMetadataServices.CreateObjectInfo<MyNamespace.ClassWithMultipleCellValueTruncate>(
-                AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
+                4, AddHeaderRow0Async, AddAsRowAsync, AddRangeAsRowsAsync, null);
 
         private static async ValueTask AddHeaderRow0Async(SpreadCheetah.Spreadsheet spreadsheet, SpreadCheetah.Styling.StyleId? styleId, CancellationToken token)
         {
