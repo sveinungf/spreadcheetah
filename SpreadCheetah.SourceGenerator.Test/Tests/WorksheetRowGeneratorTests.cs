@@ -152,6 +152,7 @@ public class WorksheetRowGeneratorTests
         var sheetPart = actual.WorkbookPart!.WorksheetParts.Single();
         var cellCount = sheetPart.Worksheet.Descendants<OpenXmlCell>().Count();
         Assert.Equal(16, cellCount);
+        Assert.Equal(16, ctx.NumberOfColumns);
     }
 
     [Fact]
