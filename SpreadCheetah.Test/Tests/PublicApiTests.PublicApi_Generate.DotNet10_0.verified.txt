@@ -436,12 +436,13 @@ namespace SpreadCheetah.SourceGeneration
     }
     public static class WorksheetRowMetadataServices
     {
-        public static SpreadCheetah.SourceGeneration.WorksheetRowTypeInfo<T> CreateObjectInfo<T>(System.Func<SpreadCheetah.Spreadsheet, SpreadCheetah.Styling.StyleId?, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask> headerHandler, System.Func<SpreadCheetah.Spreadsheet, T, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask> rowHandler, System.Func<SpreadCheetah.Spreadsheet, System.Collections.Generic.IEnumerable<T>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask> rowRangeHandler, System.Func<SpreadCheetah.Worksheets.WorksheetOptions>? worksheetOptionsFactory = null, System.Func<SpreadCheetah.Spreadsheet, SpreadCheetah.SourceGeneration.WorksheetRowDependencyInfo>? createWorksheetRowDependencyInfo = null) { }
+        public static SpreadCheetah.SourceGeneration.WorksheetRowTypeInfo<T> CreateObjectInfo<T>(int numberOfColumns, System.Func<SpreadCheetah.Spreadsheet, SpreadCheetah.Styling.StyleId?, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask> headerHandler, System.Func<SpreadCheetah.Spreadsheet, T, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask> rowHandler, System.Func<SpreadCheetah.Spreadsheet, System.Collections.Generic.IEnumerable<T>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask> rowRangeHandler, System.Func<SpreadCheetah.Worksheets.WorksheetOptions>? worksheetOptionsFactory = null, System.Func<SpreadCheetah.Spreadsheet, SpreadCheetah.SourceGeneration.WorksheetRowDependencyInfo>? createWorksheetRowDependencyInfo = null) { }
     }
     public abstract class WorksheetRowTypeInfo<T>
     {
         public System.Func<SpreadCheetah.Spreadsheet, SpreadCheetah.SourceGeneration.WorksheetRowDependencyInfo>? CreateWorksheetRowDependencyInfo { get; }
         public System.Func<SpreadCheetah.Spreadsheet, SpreadCheetah.Styling.StyleId?, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask> HeaderHandler { get; }
+        public int NumberOfColumns { get; }
         public System.Func<SpreadCheetah.Spreadsheet, T, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask> RowHandler { get; }
         public System.Func<SpreadCheetah.Spreadsheet, System.Collections.Generic.IEnumerable<T>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask> RowRangeHandler { get; }
         public SpreadCheetah.Worksheets.WorksheetOptions CreateWorksheetOptions() { }
