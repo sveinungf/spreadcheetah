@@ -372,7 +372,7 @@ public class SpreadsheetDataValidationTests
         var cell = Assert.Single(actualRange.Cells());
         Assert.Equal(reference, cell.Address.ToString());
         Assert.Equal(XLAllowedValues.List, actualValidation.AllowedValues);
-        Assert.Equal('"' + string.Join(',', values) + '"', actualValidation.MinValue);
+        Assert.Equal("\"One,\"\"Two\"\",<Three>\"", actualValidation.MinValue);
     }
 
     [Theory]
