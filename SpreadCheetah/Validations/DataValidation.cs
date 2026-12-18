@@ -264,6 +264,7 @@ public sealed class DataValidation
         invalidValue = null;
         dataValidation = null;
         var sb = new StringBuilder("\"");
+        var combinedLength = 0;
         var first = true;
 
         foreach (var value in values)
@@ -275,13 +276,24 @@ public sealed class DataValidation
             }
 
             if (!first)
+            {
                 sb.Append(',');
+                combinedLength++;
+            }
 
-            sb.Append(value);
+            // The list is written as a string literal in a formula, where a double quote is escaped by doubling it.
+            foreach (var c in value)
+            {
+                if (c == '"')
+                    sb.Append('"');
+                sb.Append(c);
+            }
+
+            combinedLength += value.Length;
             first = false;
 
-            // Length minus 1 because the initial double quote character should not count against the combined length.
-            if (sb.Length - 1 > MaxValueLength)
+            // The escape characters do not count against the combined length.
+            if (combinedLength > MaxValueLength)
                 return false;
         }
 

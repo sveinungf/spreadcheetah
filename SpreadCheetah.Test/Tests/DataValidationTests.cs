@@ -41,6 +41,19 @@ public class DataValidationTests
     }
 
     [Fact]
+    public void DataValidation_TryCreateListValues_EscapedQuotesDoNotCountAgainstMaxLength()
+    {
+        // Arrange
+        List<string> values = ['"' + new string('x', 253) + '"'];
+
+        // Act
+        var ok = DataValidation.TryCreateListValues(values, true, out _);
+
+        // Assert
+        Assert.True(ok);
+    }
+
+    [Fact]
     public void DataValidation_DateTimeEqualTo_InvalidOADate()
     {
         // Arrange
