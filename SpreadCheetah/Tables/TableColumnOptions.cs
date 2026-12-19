@@ -16,8 +16,23 @@ public sealed class TableColumnOptions
         get;
         set
         {
-            if (value is not null && TotalRowFunction is not null)
-                TableThrowHelper.ColumnCanNotHaveTotalRowFunctionAndLabel();
+            if (value is not null && !(TotalRowFormula is null && TotalRowFunction is null))
+                TableThrowHelper.ColumnTotalRowNotMutuallyExclusive();
+
+            field = value;
+        }
+    }
+
+    /// <summary>
+    /// The total row formula for the column.
+    /// </summary>
+    public Formula? TotalRowFormula
+    {
+        get;
+        set
+        {
+            if (value is not null && !(TotalRowFunction is null && TotalRowLabel is null))
+                TableThrowHelper.ColumnTotalRowNotMutuallyExclusive();
 
             field = value;
         }
@@ -31,8 +46,8 @@ public sealed class TableColumnOptions
         get;
         set
         {
-            if (value is not null && TotalRowLabel is not null)
-                TableThrowHelper.ColumnCanNotHaveTotalRowFunctionAndLabel();
+            if (value is not null && !(TotalRowFormula is null && TotalRowLabel is null))
+                TableThrowHelper.ColumnTotalRowNotMutuallyExclusive();
 
             field = Guard.DefinedEnumValue(value);
         }
@@ -45,6 +60,7 @@ public sealed class TableColumnOptions
 
     internal bool AffectsTotalRow => this is not
     {
+        TotalRowFormula: null,
         TotalRowFunction: null,
         TotalRowLabel: null,
         TotalRowStyle: null
