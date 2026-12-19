@@ -101,10 +101,15 @@ file struct TableXmlWriter(
 
     private readonly bool TryWriteTableReference()
     {
+        var toRow = GetLastRowNumber();
+        return buffer.TryWrite($"{"\" ref=\""u8}{FromCell()}{":"u8}{ToCell(toRow)}");
+    }
+
+    private readonly uint GetLastRowNumber()
+    {
         var lastDataRow = worksheetTableInfo.LastDataRow ?? 0;
         Debug.Assert(lastDataRow > 0);
-        var toRow = lastDataRow + (Table.HasTotalRow ? 1u : 0u);
-        return buffer.TryWrite($"{"\" ref=\""u8}{FromCell()}{":"u8}{ToCell(toRow)}");
+        return lastDataRow + (Table.HasTotalRow ? 1u : 0u);
     }
 
     private readonly SimpleSingleCellReference FromCell()
@@ -154,6 +159,7 @@ file struct TableXmlWriter(
     private bool TryWriteTableColumns()
     {
         var columnOptions = Table.ColumnOptions;
+        var rowNumber = (int)GetLastRowNumber();
 
         for (; _nextIndex < ColumnCount; ++_nextIndex)
         {
@@ -166,8 +172,9 @@ file struct TableXmlWriter(
                     buffer,
                     _nextIndex,
                     headerName,
-                    options?.TotalRowLabel,
-                    options?.TotalRowFunction);
+                    options,
+                    rowNumber,
+                    _nextIndex + 1);
             }
 
             if (!xml.TryWrite())

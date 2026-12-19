@@ -86,14 +86,14 @@ internal sealed class WorksheetTableInfo
 
         for (var i = 0; i < ActualNumberOfColumns; ++i)
         {
-            var headerName = GetHeaderName(i);
             var columnOptions = allColumnOptions.GetValueOrDefault(i + 1);
             var styleId = columnOptions.TotalRowStyleId;
 
             var cell = columnOptions switch
             {
                 { TotalRowLabel: { } label } => new Cell(label, styleId),
-                { TotalRowFunction: { } func } => new Cell(TotalRowFormula(func, headerName), styleId),
+                { TotalRowFormula: { } formula } => new Cell(formula, styleId),
+                { TotalRowFunction: { } func } => new Cell(TotalRowFormula(func, GetHeaderName(i)), styleId),
                 _ => new Cell(new DataCell(), styleId)
             };
 
