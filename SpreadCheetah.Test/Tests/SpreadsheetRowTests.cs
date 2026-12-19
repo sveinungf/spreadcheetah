@@ -227,6 +227,28 @@ public class SpreadsheetRowTests
     }
 
     [Theory, CombinatorialData]
+    public async Task Spreadsheet_AddRow_CellWithStringValueThatLooksLikeEscapeSequence(CellType type, RowCollectionType rowType)
+    {
+        // Arrange
+        const string value = "file_x0020_name.txt";
+        using var stream = new MemoryStream();
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var cell = CellModel.Create(type, new CellValue(value));
+
+        // Act
+        await spreadsheet.AddRowAsync(cell, rowType);
+        await spreadsheet.FinishAsync(Token);
+
+        // Assert
+        SpreadsheetAssert.Valid(stream);
+        using var actual = SpreadsheetDocument.Open(stream, false);
+        var sheetPart = actual.WorkbookPart!.WorksheetParts.Single();
+        var actualCell = sheetPart.Worksheet!.Descendants<OpenXmlCell>().Single();
+        Assert.Equal("file_x005F_x0020_name.txt", actualCell.InlineString?.Text?.Text);
+    }
+
+    [Theory, CombinatorialData]
     public async Task Spreadsheet_AddRow_CellWithVeryLongStringValue(
         [CombinatorialValues(4095, 4096, 4097, 10000, 30000, 32767)] int length,
         CellType type,
