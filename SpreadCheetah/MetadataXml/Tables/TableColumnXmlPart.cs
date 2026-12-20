@@ -82,15 +82,15 @@ internal struct TableColumnXmlPart(
         return buffer.TryWrite($"{" totalsRowFunction=\""u8}{functionAttributeValue}{"\""u8}");
     }
 
-    private readonly bool TryWriteFormula()
+    private bool TryWriteFormula()
     {
         if (options?.TotalRowFormula is not { } formula)
             return true;
 
         var formulaText = formula.GetFormulaText(rowNumber, columnNumber);
 
-        // TODO: Handle formula longer than buffer size.
         return buffer.TryWrite(
+            _progress, out _progress,
             $"{" totalsRowFunction=\"custom\"><totalsRowFormula>"u8}" +
             $"{formulaText}" +
             $"{"</totalsRowFormula>"u8}");
