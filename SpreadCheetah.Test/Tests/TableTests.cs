@@ -115,6 +115,17 @@ public static class TableTests
     }
 
     [Fact]
+    public static void Table_Column_AssignTotalRowLabelWhenHasFormula()
+    {
+        // Arrange
+        var table = new Table(TableStyle.Light1);
+        table.Column(1).TotalRowFormula = new Formula("NOW()");
+
+        // Act & Assert
+        Assert.Throws<SpreadCheetahException>(() => table.Column(1).TotalRowLabel = "Sum");
+    }
+
+    [Fact]
     public static void Table_Column_AssignTotalRowLabelWhenHasFunction()
     {
         // Arrange
@@ -123,6 +134,17 @@ public static class TableTests
 
         // Act & Assert
         Assert.Throws<SpreadCheetahException>(() => table.Column(1).TotalRowLabel = "Sum");
+    }
+
+    [Fact]
+    public static void Table_Column_AssignTotalRowFunctionWhenHasFormula()
+    {
+        // Arrange
+        var table = new Table(TableStyle.Light1);
+        table.Column(1).TotalRowFormula = new Formula("NOW()");
+
+        // Act & Assert
+        Assert.Throws<SpreadCheetahException>(() => table.Column(1).TotalRowFunction = TableTotalRowFunction.Sum);
     }
 
     [Fact]
@@ -137,20 +159,50 @@ public static class TableTests
     }
 
     [Fact]
+    public static void Table_Column_AssignTotalRowFormulaWhenHasLabel()
+    {
+        // Arrange
+        var table = new Table(TableStyle.Light1);
+        table.Column(1).TotalRowLabel = "Sum";
+
+        // Act & Assert
+        Assert.Throws<SpreadCheetahException>(() => table.Column(1).TotalRowFormula = new Formula("NOW()"));
+    }
+
+    [Fact]
+    public static void Table_Column_AssignTotalRowFormulaWhenHasFunction()
+    {
+        // Arrange
+        var table = new Table(TableStyle.Light1);
+        table.Column(1).TotalRowFunction = TableTotalRowFunction.Sum;
+
+        // Act & Assert
+        Assert.Throws<SpreadCheetahException>(() => table.Column(1).TotalRowFormula = new Formula("NOW()"));
+    }
+
+    [Fact]
     public static void Table_Column_AssignNullToTotalRowProperties()
     {
         // Arrange
         var table = new Table(TableStyle.Light1);
         table.Column(1).TotalRowLabel = "Sum";
         table.Column(2).TotalRowFunction = TableTotalRowFunction.Count;
+        table.Column(3).TotalRowFormula = new Formula("NOW()");
 
         // Act
-        var exception1 = Record.Exception(() => table.Column(1).TotalRowFunction = null);
-        var exception2 = Record.Exception(() => table.Column(1).TotalRowLabel = null);
+        for (var i = 1; i <= 3; i++)
+        {
+            table.Column(i).TotalRowLabel = null;
+            table.Column(i).TotalRowFunction = null;
+            table.Column(i).TotalRowFormula = null;
+        }
+
+        char.IsAsciiHexDigit('g');
 
         // Assert
-        Assert.Null(exception1);
-        Assert.Null(exception2);
+        Assert.False(table.Column(1).AffectsTotalRow);
+        Assert.False(table.Column(2).AffectsTotalRow);
+        Assert.False(table.Column(3).AffectsTotalRow);
     }
 
     [Fact]
