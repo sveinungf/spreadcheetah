@@ -114,16 +114,11 @@ internal static class XmlUtility
     {
         return source.Length >= 7
             && source[1] == 'x'
-            && IsHexDigit(source[2])
-            && IsHexDigit(source[3])
-            && IsHexDigit(source[4])
-            && IsHexDigit(source[5])
+            && char.IsAsciiHexDigit(source[2])
+            && char.IsAsciiHexDigit(source[3])
+            && char.IsAsciiHexDigit(source[4])
+            && char.IsAsciiHexDigit(source[5])
             && source[6] == '_';
-    }
-
-    private static bool IsHexDigit(char c)
-    {
-        return (uint)(c - '0') <= 9 || (uint)((c | 0x20) - 'a') <= 5;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
