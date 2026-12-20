@@ -167,6 +167,7 @@ file struct TableXmlWriter(
             {
                 var headerName = worksheetTableInfo.GetHeaderName(_nextIndex);
                 var options = columnOptions?.GetValueOrDefault(_nextIndex + 1);
+                var columnNumber = worksheetTableInfo.FirstColumn + _nextIndex;
 
                 xml = new TableColumnXmlPart(
                     buffer,
@@ -174,7 +175,7 @@ file struct TableXmlWriter(
                     headerName,
                     options,
                     rowNumber,
-                    _nextIndex + 1);
+                    columnNumber);
             }
 
             if (!xml.TryWrite())
