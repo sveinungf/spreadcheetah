@@ -172,13 +172,13 @@ public class WorksheetRowGenerator : IIncrementalGenerator
     {
         GenerateHeader(sb);
 
-        if (contextClass.Namespace is { } ns)
-            sb.Append("namespace ").AppendLine(ns);
+        var hasNamespace = contextClass.Namespace is not null;
+        if (hasNamespace)
+            sb.Append("namespace ").AppendLine(contextClass.Namespace).AppendLine("{");
 
         var accessibility = SyntaxFacts.GetText(contextClass.DeclaredAccessibility);
 
         sb.AppendLine($$"""
-            {
                 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("SpreadCheetah.SourceGenerator", "1.0.0")]
                 {{accessibility}} partial class {{contextClass.Name}}
                 {
@@ -218,10 +218,10 @@ public class WorksheetRowGenerator : IIncrementalGenerator
         if (codeGenState.DoGenerateConstructHyperlinkFormulaCellFromUri)
             GenerateConstructHyperlinkFormulaCellFromUri(sb);
 
-        sb.AppendLine("""
-                }
-            }
-            """);
+        sb.AppendLine("    }");
+
+        if (hasNamespace)
+            sb.AppendLine("}");
     }
 
     private static void GenerateCodeForType(StringBuilder sb, int typeIndex,
