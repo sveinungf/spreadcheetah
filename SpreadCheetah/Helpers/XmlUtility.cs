@@ -42,12 +42,28 @@ internal static class XmlUtility
         '&',
         '\'',
         '<',
-        '>'
+        '>',
+        '_'
     ];
 
     private static readonly System.Buffers.SearchValues<char> CharsToEscapeSearchValues = System.Buffers.SearchValues.Create(CharsToEscape);
 
-    private static int IndexOfCharToEscape(ReadOnlySpan<char> source) => source.IndexOfAny(CharsToEscapeSearchValues);
+    private static int IndexOfCharToEscape(ReadOnlySpan<char> source)
+    {
+        var offset = 0;
+        while (true)
+        {
+            var index = source.Slice(offset).IndexOfAny(CharsToEscapeSearchValues);
+            if (index == -1)
+                return -1;
+
+            index += offset;
+            if (source[index] != '_' || IsEscapeSequenceStart(source.Slice(index)))
+                return index;
+
+            offset = index + 1;
+        }
+    }
 #else
     private static int IndexOfCharToEscape(ReadOnlySpan<char> source)
     {
@@ -55,7 +71,12 @@ internal static class XmlUtility
         {
             var c = source[i];
             if (c > '>')
+            {
+                if (c == '_' && IsEscapeSequenceStart(source.Slice(i)))
+                    return i;
+
                 continue;
+            }
 
             if (c <= '\x1f')
             {
@@ -84,6 +105,21 @@ internal static class XmlUtility
         return -1;
     }
 #endif
+
+    /// <summary>
+    /// Excel reads <c>_xHHHH_</c> in any string as an escaped UTF-16 code unit.
+    /// An underscore that starts such a sequence must itself be written as <c>_x005F_</c>.
+    /// </summary>
+    private static bool IsEscapeSequenceStart(ReadOnlySpan<char> source)
+    {
+        return source.Length >= 7
+            && source[1] == 'x'
+            && char.IsAsciiHexDigit(source[2])
+            && char.IsAsciiHexDigit(source[3])
+            && char.IsAsciiHexDigit(source[4])
+            && char.IsAsciiHexDigit(source[5])
+            && source[6] == '_';
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool TryXmlEncodeToUtf8(ReadOnlySpan<char> source, Span<byte> destination, out int charsRead, out int bytesWritten)
@@ -135,6 +171,7 @@ internal static class XmlUtility
                 '\'' => "&apos;"u8,
                 '<' => "&lt;"u8,
                 '>' => "&gt;"u8,
+                '_' => "_x005F_"u8,
                 _ => []
             };
 
