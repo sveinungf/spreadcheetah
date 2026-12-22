@@ -197,8 +197,6 @@ public static class TableTests
             table.Column(i).TotalRowFormula = null;
         }
 
-        char.IsAsciiHexDigit('g');
-
         // Assert
         Assert.False(table.Column(1).AffectsTotalRow);
         Assert.False(table.Column(2).AffectsTotalRow);
