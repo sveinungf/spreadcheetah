@@ -1,3 +1,4 @@
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using SpreadCheetah.SourceGenerator.SnapshotTest.Helpers;
 using SpreadCheetah.SourceGenerators;
@@ -170,6 +171,45 @@ public class ContextTests
         var sourceText = sourceTree.GetText(Token);
         var span = sourceText.ToString(expectedWarning.Location.SourceSpan);
         Assert.Equal("MyContext", span);
+    }
+
+    [Fact]
+    public Task Context_GlobalNamespace()
+    {
+        // Arrange
+        const string source = """
+            using SpreadCheetah.SourceGeneration;
+
+            public record MyRecord(string? Name);
+
+            [WorksheetRow(typeof(MyRecord))]
+            public partial class MyContext : WorksheetRowContext;
+            """;
+
+        // Act & Assert
+        return TestHelper.CompileAndVerify<WorksheetRowGenerator>(source);
+    }
+
+    [Fact]
+    public void Context_GlobalNamespaceCompiles()
+    {
+        // Arrange
+        const string source = """
+            using SpreadCheetah.SourceGeneration;
+
+            /// <summary>Row type.</summary>
+            public record MyRecord(string? Name);
+
+            /// <summary>Context.</summary>
+            [WorksheetRow(typeof(MyRecord))]
+            public partial class MyContext : WorksheetRowContext;
+            """;
+
+        // Act
+        var diagnostics = TestHelper.CompileAndGetDiagnostics(source);
+
+        // Assert
+        Assert.DoesNotContain(diagnostics, x => x.Severity == DiagnosticSeverity.Error);
     }
 
     [Fact]

@@ -19,6 +19,12 @@ public static class XmlUtilityTests
     [InlineData("\u0001Handling\u0002Invalid\u0003Control\u0004Characters\u0005", "HandlingInvalidControlCharacters")]
     [InlineData("\u0006", "")]
     [InlineData("\u0007\u0008", "")]
+    [InlineData("_x0041_", "_x005F_x0041_")]
+    [InlineData("file_x0020_name.txt", "file_x005F_x0020_name.txt")]
+    [InlineData("_x004a__x004B_", "_x005F_x004a__x005F_x004B_")]
+    [InlineData("_x0041_x0042_", "_x005F_x0041_x005F_x0042_")]
+    [InlineData("&_x0041_<", "&amp;_x005F_x0041_&lt;")]
+    [InlineData("snake_case _x _x004 _x0041 _X0041_ _x004G_ __", "snake_case _x _x004 _x0041 _X0041_ _x004G_ __")]
     public static void XmlUtility_TryXmlEncodeToUtf8_Success(string value, string expected)
     {
         // Arrange
