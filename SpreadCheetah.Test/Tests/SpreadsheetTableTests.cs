@@ -460,6 +460,50 @@ public class SpreadsheetTableTests
         Assert.Equal(headerNames, actualHeaderNames);
         var firstColumnValues = sheet.Column(startColumn).Cells.Skip(1).Take(2).Select(x => x.StringValue);
         Assert.Equal(["Ford", "Volkswagen"], firstColumnValues);
+        Assert.Empty(sheet.Column("A").Cells);
+    }
+
+    [Theory, CombinatorialData]
+    public async Task Spreadsheet_Table_WithTotalRowAndStartingAtColumn(
+        [CombinatorialValues("B", "K", "CB")] string startColumn)
+    {
+        // Arrange
+        using var stream = new MemoryStream();
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var table = new Table(TableStyle.Light1);
+        var columnNumber = ColumnName.Parse(startColumn);
+        var firstHeaderCells = Enumerable.Repeat("", columnNumber - 1);
+        var firstDataCells = Enumerable.Repeat(new DataCell(), columnNumber - 1);
+        string[] headerNames = ["Make", "Model", "Year"];
+        table.Column(1).TotalRowLabel = "Oldest";
+        table.Column(3).TotalRowFunction = TableTotalRowFunction.Minimum;
+
+        var endColumn = SpreadsheetUtility.GetColumnName(columnNumber + 2);
+        var expectedTableReference = $"{startColumn}1:{endColumn}4";
+
+        // Act
+        spreadsheet.StartTable(table, startColumn);
+        await spreadsheet.AddHeaderRowAsync([.. firstHeaderCells, .. headerNames], token: Token);
+        await spreadsheet.AddRowAsync([.. firstDataCells, new("Ford"), new("Mondeo"), new(1993)], Token);
+        await spreadsheet.AddRowAsync([.. firstDataCells, new("Volkswagen"), new("Polo"), new(1975)], Token);
+        await spreadsheet.FinishAsync(Token);
+
+        // Assert
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualTable = Assert.Single(sheet.Tables);
+        var actualColumns = actualTable.Columns;
+        var columns = Enumerable.Range(1, 3).Select(table.Column);
+        Assert.Equal(expectedTableReference, actualTable.CellRangeReference);
+        Assert.Equal(headerNames, actualColumns.Select(x => x.Name));
+        Assert.Equal(columns.Select(x => x.TotalRowLabel), actualColumns.Select(x => x.TotalRowLabel));
+        Assert.Equal(columns.Select(x => x.TotalRowFunction), actualColumns.Select(x => x.TotalRowFunction));
+
+        var actualHeaderNames = sheet.Row(1).Cells.Select(x => x.StringValue);
+        Assert.Equal(headerNames, actualHeaderNames);
+        var firstColumnValues = sheet.Column(startColumn).Cells.Skip(1).Take(3).Select(x => x.StringValue);
+        Assert.Equal(["Ford", "Volkswagen", "Oldest"], firstColumnValues);
+        Assert.Empty(sheet.Column("A").Cells);
     }
 
     [Fact]
