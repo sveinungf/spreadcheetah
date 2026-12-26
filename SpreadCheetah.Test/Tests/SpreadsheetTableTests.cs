@@ -1106,6 +1106,58 @@ public class SpreadsheetTableTests
     }
 
     [Fact]
+    public async Task Spreadsheet_Table_WithLongTotalRowFormula()
+    {
+        // Arrange
+        var formulaText = "CONCATENATE(A1," + new string('a', 4096) + ")";
+        using var stream = new MemoryStream();
+        var options = new SpreadCheetahOptions { BufferSize = SpreadCheetahOptions.MinimumBufferSize };
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var table = new Table(TableStyle.Light1);
+        table.Column(1).TotalRowFormula = new Formula(formulaText);
+
+        // Act
+        spreadsheet.StartTable(table);
+        await spreadsheet.AddHeaderRowAsync(["Make"], token: Token);
+        await spreadsheet.AddRowAsync([new("Ford")], Token);
+        await spreadsheet.FinishAsync(Token);
+
+        // Assert
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualTable = Assert.Single(sheet.Tables);
+        var actualColumn = Assert.Single(actualTable.Columns);
+        Assert.Equal(formulaText, actualColumn.TotalRowFormula);
+        Assert.Equal(formulaText, sheet["A3"].Formula);
+    }
+
+    [Fact]
+    public async Task Spreadsheet_Table_WithLongTotalRowR1C1Formula()
+    {
+        // Arrange
+        using var stream = new MemoryStream();
+        var options = new SpreadCheetahOptions { BufferSize = SpreadCheetahOptions.MinimumBufferSize };
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var table = new Table(TableStyle.Light1);
+        table.Column(1).TotalRowFormula = Formula.R1C1("CONCATENATE(R[-2]C," + new string('a', 4096) + ")");
+        var expectedFormulaText = "CONCATENATE(A1," + new string('a', 4096) + ")";
+
+        // Act
+        spreadsheet.StartTable(table);
+        await spreadsheet.AddHeaderRowAsync(["Make"], token: Token);
+        await spreadsheet.AddRowAsync([new("Ford")], Token);
+        await spreadsheet.FinishAsync(Token);
+
+        // Assert
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualTable = Assert.Single(sheet.Tables);
+        var actualColumn = Assert.Single(actualTable.Columns);
+        Assert.Equal(expectedFormulaText, actualColumn.TotalRowFormula);
+        Assert.Equal(expectedFormulaText, sheet["A3"].Formula);
+    }
+
+    [Fact]
     public async Task Spreadsheet_Table_HeaderRowCellsWithStyle()
     {
         // Arrange
