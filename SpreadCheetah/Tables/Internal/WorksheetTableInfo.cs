@@ -82,7 +82,14 @@ internal sealed class WorksheetTableInfo
         if (Table.ColumnOptions is not { } allColumnOptions)
             return [];
 
-        var cells = new List<Cell>(ActualNumberOfColumns);
+        var emptyCells = FirstColumn - 1;
+
+        var cells = new List<Cell>(emptyCells + ActualNumberOfColumns);
+
+        for (var i = 0; i < emptyCells; ++i)
+        {
+            cells.Add(new Cell(new DataCell()));
+        }
 
         for (var i = 0; i < ActualNumberOfColumns; ++i)
         {
