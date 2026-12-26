@@ -35,8 +35,16 @@ internal static class TableThrowHelper
         => throw new SpreadCheetahException("Table must have at least one header name.");
 
     [DoesNotReturn]
+    public static void MissingHeaderNameWhenTableIsOffset(int offset)
+        => throw new SpreadCheetahException($"Table must have at least one header name. Note that the current table starts at column '{SpreadsheetUtility.GetColumnName(offset + 1)}', while {nameof(Spreadsheet.AddHeaderRowAsync)} always starts at column 'A'.");
+
+    [DoesNotReturn]
     public static void MissingHeaderNames(int expectedCount, int actualCount)
         => throw new SpreadCheetahException(StringHelper.Invariant($"Table was expected to have {expectedCount} header names, but only {actualCount} were supplied."));
+
+    [DoesNotReturn]
+    public static void MissingHeaderNamesWhenTableIsOffset(int expectedCount, int actualCount, int offset)
+        => throw new SpreadCheetahException(StringHelper.Invariant($"Table was expected to have {expectedCount} header names, but only {actualCount} were supplied. Note that the current table starts at column '{SpreadsheetUtility.GetColumnName(offset + 1)}', while {nameof(Spreadsheet.AddHeaderRowAsync)} always starts at column 'A'."));
 
     [DoesNotReturn]
     public static void NameAlreadyExists(string? paramName)

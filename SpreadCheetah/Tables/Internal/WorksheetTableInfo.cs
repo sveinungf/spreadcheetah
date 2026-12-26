@@ -48,14 +48,24 @@ internal sealed class WorksheetTableInfo
         var tableOffset = FirstColumn - 1;
 
         if (fullRowValues.Length <= tableOffset)
-            TableThrowHelper.MissingHeaderName();
+        {
+            if (fullRowValues.Length > 0)
+                TableThrowHelper.MissingHeaderNameWhenTableIsOffset(tableOffset);
+            else
+                TableThrowHelper.MissingHeaderName();
+        }
 
         var headerNames = fullRowValues.Slice(tableOffset);
         Debug.Assert(!headerNames.IsEmpty);
 
         var expectedColumns = Table.NumberOfColumns ?? Table.TotalRowMaxColumnNumber;
         if (expectedColumns is { } columns && headerNames.Length < columns)
-            TableThrowHelper.MissingHeaderNames(columns, headerNames.Length);
+        {
+            if (tableOffset > 0)
+                TableThrowHelper.MissingHeaderNamesWhenTableIsOffset(columns, headerNames.Length, tableOffset);
+            else
+                TableThrowHelper.MissingHeaderNames(columns, headerNames.Length);
+        }
 
         if (Table.NumberOfColumns is { } numberOfColumns)
             headerNames = headerNames.Slice(0, numberOfColumns);

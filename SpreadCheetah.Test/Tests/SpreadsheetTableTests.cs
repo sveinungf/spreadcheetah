@@ -138,6 +138,60 @@ public class SpreadsheetTableTests
     }
 
     [Fact]
+    public async Task Spreadsheet_Table_TotalRowR1C1Formula()
+    {
+        // Arrange
+        using var stream = new MemoryStream();
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var table = new Table(TableStyle.Light19);
+        table.Column(1).TotalRowLabel = "Reference value";
+        table.Column(3).TotalRowFormula = Formula.R1C1("R[-1]C[-1]");
+        const string expectedA1FormulaText = "B3";
+
+        // Act
+        spreadsheet.StartTable(table);
+        await spreadsheet.AddHeaderRowAsync(["Make", "Model", "Price"], token: Token);
+        await spreadsheet.AddRowAsync([new("Ford"), new("Mondeo"), new(190000)], Token);
+        await spreadsheet.AddRowAsync([new("Volkswagen"), new("Polo"), new(150000)], Token);
+        await spreadsheet.FinishAsync(Token);
+
+        // Assert
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualTable = Assert.Single(sheet.Tables);
+        Assert.Equal([null, null, expectedA1FormulaText], actualTable.Columns.Select(x => x.TotalRowFormula));
+        Assert.Equal(expectedA1FormulaText, sheet["C4"].Formula);
+    }
+
+    [Fact]
+    public async Task Spreadsheet_Table_TotalRowR1C1FormulaInOffsetTable()
+    {
+        // Arrange
+        using var stream = new MemoryStream();
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var table = new Table(TableStyle.Light19);
+        table.Column(1).TotalRowLabel = "Reference value";
+        table.Column(3).TotalRowFormula = Formula.R1C1("R[-1]C[-1]");
+        const string expectedA1FormulaText = "D5";
+
+        // Act
+        await spreadsheet.AddRowAsync([], Token);
+        await spreadsheet.AddRowAsync([], Token);
+        spreadsheet.StartTable(table, firstColumnName: "C");
+        await spreadsheet.AddHeaderRowAsync(["", "", "Make", "Model", "Price"], token: Token);
+        await spreadsheet.AddRowAsync([new(), new(), new("Ford"), new("Mondeo"), new(190000)], Token);
+        await spreadsheet.AddRowAsync([new(), new(), new("Volkswagen"), new("Polo"), new(150000)], Token);
+        await spreadsheet.FinishAsync(Token);
+
+        // Assert
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualTable = Assert.Single(sheet.Tables);
+        Assert.Equal([null, null, expectedA1FormulaText], actualTable.Columns.Select(x => x.TotalRowFormula));
+        Assert.Equal(expectedA1FormulaText, sheet["E6"].Formula);
+    }
+
+    [Fact]
     public async Task Spreadsheet_Table_TotalRowStyle()
     {
         // Arrange
@@ -742,6 +796,24 @@ public class SpreadsheetTableTests
     }
 
     [Fact]
+    public async Task Spreadsheet_Table_HeaderRowShorterThanTableColumnsInOffsetTable()
+    {
+        // Arrange
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(Stream.Null, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var table = new Table(TableStyle.Light1) { NumberOfColumns = 5 };
+        string[] headerNames = ["A", "B", "C"];
+
+        // Act
+        spreadsheet.StartTable(table, firstColumnName: "C");
+        var exception = await Record.ExceptionAsync(() => spreadsheet.AddHeaderRowAsync(headerNames, token: Token).AsTask());
+
+        // Assert
+        Assert.IsType<SpreadCheetahException>(exception);
+        Assert.Equal("Table was expected to have 5 header names, but only 1 were supplied. Note that the current table starts at column 'C', while AddHeaderRowAsync always starts at column 'A'.", exception.Message);
+    }
+
+    [Fact]
     public async Task Spreadsheet_Table_HeaderRowLongerThanTotalRow()
     {
         // Arrange
@@ -802,7 +874,7 @@ public class SpreadsheetTableTests
 
         // Assert
         Assert.IsType<SpreadCheetahException>(exception);
-        Assert.Equal("Table must have at least one header name.", exception.Message);
+        Assert.Equal("Table must have at least one header name. Note that the current table starts at column 'D', while AddHeaderRowAsync always starts at column 'A'.", exception.Message);
     }
 
     [Theory]
