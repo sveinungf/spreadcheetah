@@ -24,7 +24,7 @@ public sealed class TableColumnOptions
     }
 
     /// <summary>
-    /// The total row formula for the column.
+    /// The total row custom formula for the column.
     /// </summary>
     public Formula? TotalRowFormula
     {

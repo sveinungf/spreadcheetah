@@ -100,7 +100,7 @@ internal sealed class WorksheetTableInfo
             {
                 { TotalRowLabel: { } label } => new Cell(label, styleId),
                 { TotalRowFormula: { } formula } => new Cell(formula, styleId),
-                { TotalRowFunction: { } func } => new Cell(TotalRowFormula(func, GetHeaderName(i)), styleId),
+                { TotalRowFunction: { } func } => new Cell(TotalRowFunctionFormula(func, GetHeaderName(i)), styleId),
                 _ => new Cell(new DataCell(), styleId)
             };
 
@@ -110,7 +110,7 @@ internal sealed class WorksheetTableInfo
         return cells;
     }
 
-    private Formula TotalRowFormula(TableTotalRowFunction function, string headerName)
+    private Formula TotalRowFunctionFormula(TableTotalRowFunction function, string headerName)
     {
         var functionNumber = function switch
         {
