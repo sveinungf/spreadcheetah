@@ -70,7 +70,7 @@ public class SpreadsheetTableTests
     }
 
     [Theory, CombinatorialData]
-    public async Task Spreadsheet_Table_TotalRow(TableTotalRowFunction function, bool explicitlyFinishTable)
+    public async Task Spreadsheet_Table_TotalRowFunction(TableTotalRowFunction function, bool explicitlyFinishTable)
     {
         // Arrange
         using var stream = new MemoryStream();
@@ -109,6 +109,32 @@ public class SpreadsheetTableTests
         Assert.True(actualTable.ShowTotalRow);
         Assert.True(actualTable.BandedRows);
         Assert.False(actualTable.BandedColumns);
+    }
+
+    [Fact]
+    public async Task Spreadsheet_Table_TotalRowFormula()
+    {
+        // Arrange
+        using var stream = new MemoryStream();
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var table = new Table(TableStyle.Light19);
+        const string formulaText = "NOW()";
+        table.Column(1).TotalRowLabel = "Timestamp";
+        table.Column(3).TotalRowFormula = new Formula(formulaText);
+
+        // Act
+        spreadsheet.StartTable(table);
+        await spreadsheet.AddHeaderRowAsync(["Make", "Model", "Price"], token: Token);
+        await spreadsheet.AddRowAsync([new("Ford"), new("Mondeo"), new(190000)], Token);
+        await spreadsheet.AddRowAsync([new("Volkswagen"), new("Polo"), new(150000)], Token);
+        await spreadsheet.FinishAsync(Token);
+
+        // Assert
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualTable = Assert.Single(sheet.Tables);
+        Assert.Equal([null, null, formulaText], actualTable.Columns.Select(x => x.TotalRowFormula));
+        Assert.Equal(formulaText, sheet["C4"].Formula);
     }
 
     [Fact]
