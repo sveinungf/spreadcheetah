@@ -49,7 +49,7 @@ internal sealed class WorksheetTableInfo
 
         if (fullRowValues.Length <= tableOffset)
         {
-            if (fullRowValues.Length > 0)
+            if (tableOffset > 0)
                 TableThrowHelper.MissingHeaderNameWhenTableIsOffset(tableOffset);
             else
                 TableThrowHelper.MissingHeaderName();

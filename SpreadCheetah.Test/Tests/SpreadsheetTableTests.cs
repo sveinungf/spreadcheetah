@@ -246,6 +246,42 @@ public class SpreadsheetTableTests
         Assert.Equal(redColor, sheet["C4"].Style.Font.Color);
     }
 
+    [Fact]
+    public async Task Spreadsheet_Table_TotalRowFormulaWithStyle()
+    {
+        // Arrange
+        using var stream = new MemoryStream();
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var table = new Table(TableStyle.Light19);
+        var redColor = Color.FromArgb(255, 0, 0);
+        const string formulaText = "NOW()";
+        string[] headerNames = ["Make", "Model", "Price"];
+
+        table.Column(1).TotalRowLabel = "Timestamp";
+        table.Column(3).TotalRowFormula = new Formula(formulaText);
+        table.Column(3).TotalRowStyle = new Style
+        {
+            Fill = { Color = redColor },
+            Font = { Italic = true }
+        };
+
+        // Act
+        spreadsheet.StartTable(table);
+        await spreadsheet.AddHeaderRowAsync(headerNames, token: Token);
+        await spreadsheet.AddRowAsync([new("Ford"), new("Mondeo"), new(190000)], Token);
+        await spreadsheet.AddRowAsync([new("Volkswagen"), new("Polo"), new(150000)], Token);
+        await spreadsheet.FinishAsync(Token);
+
+        // Assert
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualTable = Assert.Single(sheet.Tables);
+        Assert.Equal([null, null, formulaText], actualTable.Columns.Select(x => x.TotalRowFormula));
+        Assert.Equal(formulaText, sheet["C4"].Formula);
+        Assert.Equal(redColor, sheet["C4"].Style.Fill.Color);
+        Assert.True(sheet["C4"].Style.Font.Italic);
+    }
+
     [Theory, CombinatorialData]
     public async Task Spreadsheet_Table_WithoutRows(bool rowBefore, bool totalRow)
     {
@@ -424,6 +460,34 @@ public class SpreadsheetTableTests
         Assert.Equal(columns.Select(x => x.TotalRowFunction), actualColumns.Select(x => x.TotalRowFunction));
         Assert.Equal(expectedCellRangeReference, actualTable.CellRangeReference);
         Assert.Equal("Total", sheet["A3"].StringValue);
+    }
+
+    [Fact]
+    public async Task Spreadsheet_Table_WithoutHeaderRowWithTotalRowFormula()
+    {
+        // Arrange
+        using var stream = new MemoryStream();
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var table = new Table(TableStyle.Light1) { NumberOfColumns = 2 };
+        table.Column(2).TotalRowFormula = Formula.R1C1("R[-1]C[-1]");
+        const string expectedFormulaText = "A2";
+
+        // Act
+        spreadsheet.StartTable(table);
+        await spreadsheet.AddRowAsync([new(1), new(2)], Token);
+        await spreadsheet.AddRowAsync([new(3), new(4)], Token);
+        await spreadsheet.FinishAsync(Token);
+
+        // Assert
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualTable = Assert.Single(sheet.Tables);
+        Assert.Equal(["Column1", "Column2"], actualTable.Columns.Select(x => x.Name));
+        Assert.False(actualTable.ShowHeaderRow);
+        Assert.True(actualTable.ShowTotalRow);
+        Assert.Equal("A1:B3", actualTable.CellRangeReference);
+        Assert.Equal([null, expectedFormulaText], actualTable.Columns.Select(x => x.TotalRowFormula));
+        Assert.Equal(expectedFormulaText, sheet["B3"].Formula);
     }
 
     [Theory, CombinatorialData]
@@ -877,6 +941,23 @@ public class SpreadsheetTableTests
         Assert.Equal("Table must have at least one header name. Note that the current table starts at column 'D', while AddHeaderRowAsync always starts at column 'A'.", exception.Message);
     }
 
+    [Fact]
+    public async Task Spreadsheet_Table_EmptyHeaderRowInOffsetTable()
+    {
+        // Arrange
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(Stream.Null, cancellationToken: Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var table = new Table(TableStyle.Light1);
+
+        // Act
+        spreadsheet.StartTable(table, "D");
+        var exception = await Record.ExceptionAsync(() => spreadsheet.AddHeaderRowAsync([], token: Token).AsTask());
+
+        // Assert
+        Assert.IsType<SpreadCheetahException>(exception);
+        Assert.Equal("Table must have at least one header name. Note that the current table starts at column 'D', while AddHeaderRowAsync always starts at column 'A'.", exception.Message);
+    }
+
     [Theory]
     [InlineData("R")]
     [InlineData("'")]
@@ -1155,6 +1236,32 @@ public class SpreadsheetTableTests
         var actualColumn = Assert.Single(actualTable.Columns);
         Assert.Equal(expectedFormulaText, actualColumn.TotalRowFormula);
         Assert.Equal(expectedFormulaText, sheet["A3"].Formula);
+    }
+
+    [Fact]
+    public async Task Spreadsheet_Table_WithLongTotalRowFormulaContainingCharactersToEscape()
+    {
+        // Arrange
+        var formulaText = "CONCATENATE(\"<&>\",\"" + new string('a', 1000) + "\",\"<&>\",\"" + new string('b', 1000) + "\",\"<&>\",\"" + new string('c', 1000) + "\")";
+        using var stream = new MemoryStream();
+        var options = new SpreadCheetahOptions { BufferSize = SpreadCheetahOptions.MinimumBufferSize };
+        await using var spreadsheet = await Spreadsheet.CreateNewAsync(stream, options, Token);
+        await spreadsheet.StartWorksheetAsync("Sheet", token: Token);
+        var table = new Table(TableStyle.Light1);
+        table.Column(1).TotalRowFormula = new Formula(formulaText);
+
+        // Act
+        spreadsheet.StartTable(table);
+        await spreadsheet.AddHeaderRowAsync(["Make"], token: Token);
+        await spreadsheet.AddRowAsync([new("Ford")], Token);
+        await spreadsheet.FinishAsync(Token);
+
+        // Assert
+        using var sheet = SpreadsheetAssert.SingleSheet(stream);
+        var actualTable = Assert.Single(sheet.Tables);
+        var actualColumn = Assert.Single(actualTable.Columns);
+        Assert.Equal(formulaText, actualColumn.TotalRowFormula);
+        Assert.Equal(formulaText, sheet["A3"].Formula);
     }
 
     [Fact]
