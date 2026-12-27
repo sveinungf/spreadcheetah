@@ -14,6 +14,7 @@ internal struct TableColumnXmlPart(
 {
     private Element _next;
     private BufferWriteProgress _progress;
+    private string? _formulaText;
 
 #pragma warning disable EPS12 // A struct member can be made readonly
     public bool TryWrite()
@@ -87,12 +88,12 @@ internal struct TableColumnXmlPart(
         if (options?.TotalRowFormula is not { } formula)
             return true;
 
-        var formulaText = formula.GetFormulaText(rowNumber, columnNumber);
+        _formulaText ??= formula.GetFormulaText(rowNumber, columnNumber);
 
         return buffer.TryWrite(
             _progress, out _progress,
             $"{" totalsRowFunction=\"custom\"><totalsRowFormula>"u8}" +
-            $"{formulaText}" +
+            $"{_formulaText}" +
             $"{"</totalsRowFormula>"u8}");
     }
 
