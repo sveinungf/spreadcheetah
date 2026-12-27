@@ -7,12 +7,12 @@ namespace SpreadCheetah.Helpers;
 internal static class TableThrowHelper
 {
     [DoesNotReturn]
-    public static void ColumnCanNotHaveTotalRowFunctionAndLabel()
-        => throw new SpreadCheetahException("A table column can not have both a total row function and a total row label.");
-
-    [DoesNotReturn]
     public static void ColumnNumberGreaterThanNumberOfColumns(int columnNumber, [CallerArgumentExpression(nameof(columnNumber))] string? paramName = null)
         => throw new ArgumentOutOfRangeException(paramName, columnNumber, $"Column number can not be greater than the value set for {nameof(Table)}.{nameof(Table.NumberOfColumns)}.");
+
+    [DoesNotReturn]
+    public static void ColumnTotalRowNotMutuallyExclusive()
+        => throw new SpreadCheetahException("A table column can have only one of the following: a total row function, a total row formula, or a total row label.");
 
     [DoesNotReturn]
     public static void DuplicateHeaderName(string headerName)
@@ -35,8 +35,16 @@ internal static class TableThrowHelper
         => throw new SpreadCheetahException("Table must have at least one header name.");
 
     [DoesNotReturn]
+    public static void MissingHeaderNameWhenTableIsOffset(int offset)
+        => throw new SpreadCheetahException($"Table must have at least one header name. Note that the current table starts at column '{SpreadsheetUtility.GetColumnName(offset + 1)}', while {nameof(Spreadsheet.AddHeaderRowAsync)} always starts at column 'A'.");
+
+    [DoesNotReturn]
     public static void MissingHeaderNames(int expectedCount, int actualCount)
         => throw new SpreadCheetahException(StringHelper.Invariant($"Table was expected to have {expectedCount} header names, but only {actualCount} were supplied."));
+
+    [DoesNotReturn]
+    public static void MissingHeaderNamesWhenTableIsOffset(int expectedCount, int actualCount, int offset)
+        => throw new SpreadCheetahException(StringHelper.Invariant($"Table was expected to have {expectedCount} header names, but only {actualCount} were supplied. Note that the current table starts at column '{SpreadsheetUtility.GetColumnName(offset + 1)}', while {nameof(Spreadsheet.AddHeaderRowAsync)} always starts at column 'A'."));
 
     [DoesNotReturn]
     public static void NameAlreadyExists(string? paramName)

@@ -9,6 +9,7 @@ internal sealed class ClosedXmlWorksheetTableColumn(IXLTableField tableField)
 {
     public string Name => tableField.Name;
     public string? TotalRowLabel => tableField.TotalsRowLabel;
+    public string? TotalRowFormula => tableField.TotalsRowFormulaA1 is { Length: > 0 } f ? f : null;
 
     public TableTotalRowFunction? TotalRowFunction => tableField.TotalsRowFunction switch
     {

@@ -48,14 +48,24 @@ internal sealed class WorksheetTableInfo
         var tableOffset = FirstColumn - 1;
 
         if (fullRowValues.Length <= tableOffset)
-            TableThrowHelper.MissingHeaderName();
+        {
+            if (tableOffset > 0)
+                TableThrowHelper.MissingHeaderNameWhenTableIsOffset(tableOffset);
+            else
+                TableThrowHelper.MissingHeaderName();
+        }
 
         var headerNames = fullRowValues.Slice(tableOffset);
         Debug.Assert(!headerNames.IsEmpty);
 
         var expectedColumns = Table.NumberOfColumns ?? Table.TotalRowMaxColumnNumber;
         if (expectedColumns is { } columns && headerNames.Length < columns)
-            TableThrowHelper.MissingHeaderNames(columns, headerNames.Length);
+        {
+            if (tableOffset > 0)
+                TableThrowHelper.MissingHeaderNamesWhenTableIsOffset(columns, headerNames.Length, tableOffset);
+            else
+                TableThrowHelper.MissingHeaderNames(columns, headerNames.Length);
+        }
 
         if (Table.NumberOfColumns is { } numberOfColumns)
             headerNames = headerNames.Slice(0, numberOfColumns);
@@ -93,14 +103,14 @@ internal sealed class WorksheetTableInfo
 
         for (var i = 0; i < ActualNumberOfColumns; ++i)
         {
-            var headerName = GetHeaderName(i);
             var columnOptions = allColumnOptions.GetValueOrDefault(i + 1);
             var styleId = columnOptions.TotalRowStyleId;
 
             var cell = columnOptions switch
             {
                 { TotalRowLabel: { } label } => new Cell(label, styleId),
-                { TotalRowFunction: { } func } => new Cell(TotalRowFormula(func, headerName), styleId),
+                { TotalRowFormula: { } formula } => new Cell(formula, styleId),
+                { TotalRowFunction: { } func } => new Cell(TotalRowFunctionFormula(func, GetHeaderName(i)), styleId),
                 _ => new Cell(new DataCell(), styleId)
             };
 
@@ -110,7 +120,7 @@ internal sealed class WorksheetTableInfo
         return cells;
     }
 
-    private Formula TotalRowFormula(TableTotalRowFunction function, string headerName)
+    private Formula TotalRowFunctionFormula(TableTotalRowFunction function, string headerName)
     {
         var functionNumber = function switch
         {

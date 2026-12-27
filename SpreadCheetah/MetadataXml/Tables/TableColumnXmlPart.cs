@@ -1,5 +1,6 @@
 using SpreadCheetah.Helpers;
 using SpreadCheetah.Tables;
+using SpreadCheetah.Tables.Internal;
 
 namespace SpreadCheetah.MetadataXml.Tables;
 
@@ -7,13 +8,17 @@ internal struct TableColumnXmlPart(
     SpreadsheetBuffer buffer,
     int columnIndex,
     string headerName,
-    string? totalRowLabel,
-    TableTotalRowFunction? totalRowFunction)
+    ImmutableTableColumnOptions? options,
+    int rowNumber,
+    int columnNumber)
 {
     private Element _next;
     private BufferWriteProgress _progress;
+    private string? _formulaText;
 
+#pragma warning disable EPS12 // A struct member can be made readonly
     public bool TryWrite()
+#pragma warning restore EPS12 // A struct member can be made readonly
     {
         while (MoveNext())
         {
@@ -34,7 +39,8 @@ internal struct TableColumnXmlPart(
             Element.Name => TryWriteName(),
             Element.Label => TryWriteLabel(),
             Element.Function => TryWriteFunction(),
-            _ => buffer.TryWrite("/>"u8)
+            Element.Formula => TryWriteFormula(),
+            _ => TryWriteFooter()
         };
 
         if (Current)
@@ -60,21 +66,44 @@ internal struct TableColumnXmlPart(
 
     private bool TryWriteLabel()
     {
-        if (totalRowLabel is null)
+        if (options?.TotalRowLabel is not { } label)
             return true;
 
         return buffer.TryWrite(
             _progress, out _progress,
-            $"{" totalsRowLabel=\""u8}{totalRowLabel}{"\""u8}");
+            $"{" totalsRowLabel=\""u8}{label}{"\""u8}");
     }
 
     private readonly bool TryWriteFunction()
     {
-        if (totalRowFunction is not { } function)
+        if (options?.TotalRowFunction is not { } function)
             return true;
 
         var functionAttributeValue = GetFunctionAttributeValue(function);
         return buffer.TryWrite($"{" totalsRowFunction=\""u8}{functionAttributeValue}{"\""u8}");
+    }
+
+    private bool TryWriteFormula()
+    {
+        if (options?.TotalRowFormula is not { } formula)
+            return true;
+
+        _formulaText ??= formula.GetFormulaText(rowNumber, columnNumber);
+
+        return buffer.TryWrite(
+            _progress, out _progress,
+            $"{" totalsRowFunction=\"custom\"><totalsRowFormula>"u8}" +
+            $"{_formulaText}" +
+            $"{"</totalsRowFormula>"u8}");
+    }
+
+    private readonly bool TryWriteFooter()
+    {
+        var footer = options?.TotalRowFormula is null
+            ? "/>"u8
+            : "</tableColumn>"u8;
+
+        return buffer.TryWrite(footer);
     }
 
     private static ReadOnlySpan<byte> GetFunctionAttributeValue(TableTotalRowFunction function) => function switch
@@ -95,6 +124,7 @@ internal struct TableColumnXmlPart(
         Name,
         Label,
         Function,
+        Formula,
         Footer,
         Done
     }
