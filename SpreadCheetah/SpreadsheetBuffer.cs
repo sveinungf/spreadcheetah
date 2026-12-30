@@ -200,17 +200,10 @@ internal sealed class SpreadsheetBuffer(int bufferSize) : IDisposable
 
         public bool AppendFormatted(Color color)
         {
-            if (_destination.Length >= 8)
+            var argb = (uint)color.ToArgb();
+            if (Utf8Formatter.TryFormat(argb, _destination, out _, new StandardFormat('X', 8)))
             {
-                var format = new StandardFormat('X', 2);
-                Utf8Formatter.TryFormat(color.A, _destination, out _, format);
-                _destination = _destination[2..];
-                Utf8Formatter.TryFormat(color.R, _destination, out _, format);
-                _destination = _destination[2..];
-                Utf8Formatter.TryFormat(color.G, _destination, out _, format);
-                _destination = _destination[2..];
-                Utf8Formatter.TryFormat(color.B, _destination, out _, format);
-                _destination = _destination[2..];
+                _destination = _destination[8..];
                 return true;
             }
 
