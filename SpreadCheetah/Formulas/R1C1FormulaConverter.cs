@@ -174,7 +174,9 @@ internal static class R1C1FormulaConverter
             if (!reference.ColumnRelative)
                 Append('$');
 
-            SpreadsheetUtility.TryGetColumnName(reference.Column, _buffer.Slice(_pos), out var written);
+            // The column is already bounds-checked and the buffer has room, so write its name directly.
+            var colNum = reference.Column - 1;
+            SpreadsheetUtility.TryGetColumnNameInternal(colNum, _buffer[_pos..], out var written);
             _pos += written;
         }
 
@@ -226,16 +228,17 @@ internal static class R1C1FormulaConverter
             : new OutputBuffer(ArrayPool<char>.Shared.Rent(n + 16));
         try
         {
+            var input = formula.AsSpan();
             var i = 0;
             var segmentStart = 0;
 
             while (i < n)
             {
-                var c = formula[i];
+                var c = input[i];
 
                 if (c is '"' or '\'')
                 {
-                    output.FlushSegment(formula.AsSpan(segmentStart, i - segmentStart));
+                        output.FlushSegment(input.Slice(segmentStart, i - segmentStart));
                     // The delimited section is copied verbatim, so its length bounds the additional space needed.
                     output.EnsureCapacity(n - i);
                     i = output.AppendDelimited(formula, i, c);
@@ -243,9 +246,9 @@ internal static class R1C1FormulaConverter
                     continue;
                 }
 
-                if (c is 'R' or 'r' or 'C' or 'c' && (i == 0 || !IsWordChar(formula[i - 1])))
+                if (c is 'R' or 'r' or 'C' or 'c' && (i == 0 || !IsWordChar(input[i - 1])))
                 {
-                    output.FlushSegment(formula.AsSpan(segmentStart, i - segmentStart));
+                        output.FlushSegment(input.Slice(segmentStart, i - segmentStart));
                     segmentStart = i;
                     var next = output.TryWriteReference(formula, i, row, column);
                     if (next >= 0)
@@ -259,7 +262,7 @@ internal static class R1C1FormulaConverter
                 i++;
             }
 
-            output.FlushSegment(formula.AsSpan(segmentStart, n - segmentStart));
+            output.FlushSegment(input.Slice(segmentStart, n - segmentStart));
             return output.BuildString();
         }
         finally
@@ -325,15 +328,7 @@ internal static class R1C1FormulaConverter
         var row = hasRow ? Resolve(rowRelative, rowValue, anchorRow, SpreadsheetConstants.MaxNumberOfRows, s) : 0;
         var column = hasColumn ? Resolve(columnRelative, columnValue, anchorColumn, SpreadsheetConstants.MaxNumberOfColumns, s) : 0;
 
-        reference = CreateReference(column, row, columnRelative, rowRelative, kind, length);
-
-        return true;
-    }
-#pragma warning restore S3398
-
-    private static ParsedReference CreateReference(int column, int row, bool columnRelative, bool rowRelative, ReferenceKind kind, int length)
-    {
-        return new ParsedReference
+        reference = new ParsedReference
         {
             Column = column,
             ColumnRelative = columnRelative,
@@ -342,7 +337,10 @@ internal static class R1C1FormulaConverter
             Row = (uint)row,
             RowRelative = rowRelative
         };
+
+        return true;
     }
+#pragma warning restore S3398
 
     private static bool TryParseAxis(string s, ref int j, out bool relative, out int value)
     {
@@ -399,7 +397,7 @@ internal static class R1C1FormulaConverter
     private static int Resolve(bool relative, int value, int anchor, int max, string formula)
     {
         var result = relative ? anchor + value : value;
-        if (result < 1 || result > max)
+        if ((uint)(result - 1) >= (uint)max)
             ThrowHelper.R1C1ReferenceOutOfBounds(formula);
 
         return result;
