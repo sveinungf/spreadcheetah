@@ -40,7 +40,7 @@ public static class SpreadsheetUtility
         return TryGetColumnNameInternal(colNum, destination, out charsWritten);
     }
 
-    private static bool TryGetColumnNameInternal(int colNum, Span<char> destination, out int charsWritten)
+    internal static bool TryGetColumnNameInternal(int colNum, Span<char> destination, out int charsWritten)
     {
         if (colNum < 26)
         {
