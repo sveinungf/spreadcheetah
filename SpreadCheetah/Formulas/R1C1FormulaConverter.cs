@@ -238,7 +238,7 @@ internal static class R1C1FormulaConverter
 
                 if (c is '"' or '\'')
                 {
-                        output.FlushSegment(input.Slice(segmentStart, i - segmentStart));
+                    output.FlushSegment(input.Slice(segmentStart, i - segmentStart));
                     // The delimited section is copied verbatim, so its length bounds the additional space needed.
                     output.EnsureCapacity(n - i);
                     i = output.AppendDelimited(formula, i, c);
@@ -248,7 +248,7 @@ internal static class R1C1FormulaConverter
 
                 if (c is 'R' or 'r' or 'C' or 'c' && (i == 0 || !IsWordChar(input[i - 1])))
                 {
-                        output.FlushSegment(input.Slice(segmentStart, i - segmentStart));
+                    output.FlushSegment(input.Slice(segmentStart, i - segmentStart));
                     segmentStart = i;
                     var next = output.TryWriteReference(formula, i, row, column);
                     if (next >= 0)
@@ -406,5 +406,4 @@ internal static class R1C1FormulaConverter
     private static bool IsWordChar(char c) => c < 128
         ? char.IsAsciiLetterOrDigit(c) || c is '_' or '.'
         : char.IsLetterOrDigit(c);
-
 }
