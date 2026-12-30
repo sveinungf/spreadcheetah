@@ -49,14 +49,15 @@ internal static class R1C1FormulaConverter
             }
         }
 
-        public string BuildString() => _buffer.Slice(0, _pos).ToString();
+        public readonly string BuildString() => _buffer.Slice(0, _pos).ToString();
 
         internal void EnsureCapacity(int additional)
         {
             if ((uint)(_pos + additional) <= (uint)_buffer.Length)
                 return;
 
-            var newArray = ArrayPool<char>.Shared.Rent(Math.Max(_buffer.Length * 2, _pos + additional));
+            var newCapacity = Math.Max(_buffer.Length * 2, _pos + additional);
+            var newArray = ArrayPool<char>.Shared.Rent(newCapacity);
             _buffer.Slice(0, _pos).CopyTo(newArray);
             if (_rented is not null)
                 ArrayPool<char>.Shared.Return(_rented);
