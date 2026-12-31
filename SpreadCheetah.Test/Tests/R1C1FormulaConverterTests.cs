@@ -149,29 +149,42 @@ public static class R1C1FormulaConverterTests
     [Fact]
     public static void R1C1FormulaConverter_ToA1_LongStringLiteral_FollowedByReference()
     {
-        // A long literal that looks like a reference must be copied verbatim
-        // (exercising AppendDelimited's capacity reservation), and the
-        // reference after it must still be converted.
-        var literal = string.Concat(Enumerable.Repeat("R1C1 ", 300));
-        var formula = $"\"{literal}\"+RC[-1]";
+        // Input is within the 1024-char stackalloc threshold. The 20 expanding
+        // "R1048576" references (+9 chars each) push _pos beyond n + 16 once
+        // the remaining literal is reserved, so AppendDelimited's
+        // EnsureCapacity must grow the stack-allocated buffer. The literal is
+        // long enough that the prefix writes do not grow it first.
+        var prefix = string.Join("+", Enumerable.Repeat("R1048576", 20));
+        var expectedPrefix = string.Join("+", Enumerable.Repeat("$1048576:$1048576", 20));
+        var literal = string.Concat(Enumerable.Repeat("R1C1 ", 60));
+        var formula = $"{prefix}+\"{literal}\"+RC[-1]";
+        Assert.True(formula.Length <= 1024);
 
         // Act
         var actual = R1C1FormulaConverter.ToA1(formula, row: 3, column: 2);
 
         // Assert
-        Assert.Equal($"\"{literal}\"+A3", actual);
+        Assert.Equal($"{expectedPrefix}+\"{literal}\"+A3", actual);
     }
 
     [Fact]
     public static void R1C1FormulaConverter_ToA1_LongQuotedSheetName_FollowedByReference()
     {
-        var sheetName = string.Concat(Enumerable.Repeat("Sheet ", 200));
-        var formula = $"'{sheetName}'!RC[-1]";
+        // Same setup as the string-literal test: within the stackalloc
+        // threshold, with expanding references before the quoted sheet name
+        // so AppendDelimited's capacity reservation must grow the buffer,
+        // and a sheet name long enough that the prefix writes do not grow
+        // it first.
+        var prefix = string.Join("+", Enumerable.Repeat("R1048576", 20));
+        var expectedPrefix = string.Join("+", Enumerable.Repeat("$1048576:$1048576", 20));
+        var sheetName = string.Concat(Enumerable.Repeat("Sheet ", 40));
+        var formula = $"{prefix}+'{sheetName}'!RC[-1]";
+        Assert.True(formula.Length <= 1024);
 
         // Act
         var actual = R1C1FormulaConverter.ToA1(formula, row: 3, column: 2);
 
         // Assert
-        Assert.Equal($"'{sheetName}'!A3", actual);
+        Assert.Equal($"{expectedPrefix}+'{sheetName}'!A3", actual);
     }
 }
