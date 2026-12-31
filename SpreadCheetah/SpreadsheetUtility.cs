@@ -1,4 +1,5 @@
 using SpreadCheetah.Helpers;
+using System.Diagnostics;
 
 namespace SpreadCheetah;
 
@@ -22,22 +23,14 @@ public static class SpreadsheetUtility
             return Alphabet[colNum];
 
         Span<char> span = stackalloc char[3];
-        TryGetColumnNameInternal(colNum, span, out var charsWritten);
+        var success = TryGetColumnNameInternal(colNum, span, out var charsWritten);
+        Debug.Assert(success && charsWritten > 0);
 
 #if NET8_0_OR_GREATER
         return new string(span[..charsWritten]);
 #else
         return span[..charsWritten].ToString();
 #endif
-    }
-
-    internal static bool TryGetColumnName(int columnNumber, Span<char> destination, out int charsWritten)
-    {
-        var colNum = columnNumber - 1;
-        if ((uint)colNum >= SpreadsheetConstants.MaxNumberOfColumns)
-            ThrowHelper.ColumnNumberInvalid(nameof(columnNumber), columnNumber);
-
-        return TryGetColumnNameInternal(colNum, destination, out charsWritten);
     }
 
     internal static bool TryGetColumnNameInternal(int colNum, Span<char> destination, out int charsWritten)

@@ -1,5 +1,6 @@
 using SpreadCheetah.Helpers;
 using System.Buffers;
+using System.Diagnostics;
 using System.Globalization;
 
 namespace SpreadCheetah.Formulas;
@@ -110,10 +111,9 @@ internal static class R1C1FormulaConverter
                 if (!IsWordChar(rightChar2) && rightChar2 is not ('[' or '!'))
                 {
                     // A reference expands to at most 17 characters ("$1048576:$1048576").
-                    EnsureCapacity(18);
+                    EnsureCapacity(17 + 1 + 17);
                     WriteReference(first, selfDuplicate: false);
                     Append(':');
-                    EnsureCapacity(17);
                     WriteReference(second, selfDuplicate: false);
                     return afterSecond;
                 }
@@ -165,7 +165,8 @@ internal static class R1C1FormulaConverter
             if (!reference.RowRelative)
                 Append('$');
 
-            reference.Row.TryFormat(_buffer.Slice(_pos), out var written, provider: NumberFormatInfo.InvariantInfo);
+            var success = reference.Row.TryFormat(_buffer.Slice(_pos), out var written, provider: NumberFormatInfo.InvariantInfo);
+            Debug.Assert(success && written > 0);
             _pos += written;
         }
 
@@ -176,7 +177,9 @@ internal static class R1C1FormulaConverter
 
             // The column is already bounds-checked and the buffer has room, so write its name directly.
             var colNum = reference.Column - 1;
-            SpreadsheetUtility.TryGetColumnNameInternal(colNum, _buffer[_pos..], out var written);
+            Debug.Assert((uint)colNum < SpreadsheetConstants.MaxNumberOfColumns);
+            var success = SpreadsheetUtility.TryGetColumnNameInternal(colNum, _buffer[_pos..], out var written);
+            Debug.Assert(success && written > 0);
             _pos += written;
         }
 
