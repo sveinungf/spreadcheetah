@@ -35,6 +35,7 @@ public static class SpreadsheetUtility
 
     internal static bool TryGetColumnNameInternal(int colNum, Span<char> destination, out int charsWritten)
     {
+        Debug.Assert((uint)colNum < SpreadsheetConstants.MaxNumberOfColumns);
         if (colNum < 26)
         {
             if (destination.Length > 0)
