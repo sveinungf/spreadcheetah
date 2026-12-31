@@ -225,7 +225,7 @@ internal static class R1C1FormulaConverter
             return "";
 
         var n = formula.Length;
-        // +16 headroom: one reference can expand by at most 16 chars (e.g. "R1048576" -> "$1048576:$1048576").
+        // +16 covers the worst-case expansion of a single reference or range.
         var output = n <= 1024
             ? new OutputBuffer(stackalloc char[n + 16])
             : new OutputBuffer(ArrayPool<char>.Shared.Rent(n + 16));

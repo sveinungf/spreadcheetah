@@ -120,6 +120,7 @@ public static class R1C1FormulaConverterTests
     [Fact]
     public static void R1C1FormulaConverter_ToA1_ManyExpandingReferences_GrowsStackAllocatedBuffer()
     {
+        // Arrange
         // Input is within the 1024-char stackalloc threshold, but the output
         // (300 x 15 chars) far exceeds the initial n + 16 buffer.
         var formula = string.Join("+", Enumerable.Repeat("R", 300));
@@ -135,6 +136,7 @@ public static class R1C1FormulaConverterTests
     [Fact]
     public static void R1C1FormulaConverter_ToA1_LongFormula_UsesRentedBuffer()
     {
+        // Arrange
         // Input is longer than the 1024-char stackalloc threshold.
         var formula = string.Join("+", Enumerable.Repeat("R1048576", 200));
         var expected = string.Join("+", Enumerable.Repeat("$1048576:$1048576", 200));
@@ -149,11 +151,9 @@ public static class R1C1FormulaConverterTests
     [Fact]
     public static void R1C1FormulaConverter_ToA1_LongStringLiteral_FollowedByReference()
     {
-        // Input is within the 1024-char stackalloc threshold. The 20 expanding
-        // "R1048576" references (+9 chars each) push _pos beyond n + 16 once
-        // the remaining literal is reserved, so AppendDelimited's
-        // EnsureCapacity must grow the stack-allocated buffer. The literal is
-        // long enough that the prefix writes do not grow it first.
+        // Arrange
+        // Expanding prefix + long literal force growth of the stack-allocated
+        // buffer (the prefix alone does not), within the 1024-char threshold.
         var prefix = string.Join("+", Enumerable.Repeat("R1048576", 20));
         var expectedPrefix = string.Join("+", Enumerable.Repeat("$1048576:$1048576", 20));
         var literal = string.Concat(Enumerable.Repeat("R1C1 ", 60));
@@ -170,11 +170,8 @@ public static class R1C1FormulaConverterTests
     [Fact]
     public static void R1C1FormulaConverter_ToA1_LongQuotedSheetName_FollowedByReference()
     {
-        // Same setup as the string-literal test: within the stackalloc
-        // threshold, with expanding references before the quoted sheet name
-        // so AppendDelimited's capacity reservation must grow the buffer,
-        // and a sheet name long enough that the prefix writes do not grow
-        // it first.
+        // Arrange
+        // Same as the string-literal test, but with a quoted sheet name.
         var prefix = string.Join("+", Enumerable.Repeat("R1048576", 20));
         var expectedPrefix = string.Join("+", Enumerable.Repeat("$1048576:$1048576", 20));
         var sheetName = string.Concat(Enumerable.Repeat("Sheet ", 40));
