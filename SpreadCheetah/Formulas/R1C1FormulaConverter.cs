@@ -280,9 +280,7 @@ internal static class R1C1FormulaConverter
     private static bool TryParseReference(string s, int start, int anchorRow, int anchorColumn, out ParsedReference reference)
     {
         reference = default;
-
-        var n = s.Length;
-        if (start >= n)
+        if (start >= s.Length)
             return false;
 
         var j = start;
@@ -300,7 +298,7 @@ internal static class R1C1FormulaConverter
             if (!TryParseAxis(s, ref j, out rowRelative, out rowValue))
                 return false;
 
-            if (j < n && s[j] is 'C' or 'c')
+            if (j < s.Length && s[j] is 'C' or 'c')
             {
                 j++;
                 hasColumn = true;
@@ -320,14 +318,6 @@ internal static class R1C1FormulaConverter
             return false;
         }
 
-        var length = j - start;
-        var kind = (hasRow, hasColumn) switch
-        {
-            (true, true) => ReferenceKind.Cell,
-            (true, false) => ReferenceKind.WholeRow,
-            _ => ReferenceKind.WholeColumn
-        };
-
         var row = hasRow ? Resolve(rowRelative, rowValue, anchorRow, SpreadsheetConstants.MaxNumberOfRows, s) : 0;
         var column = hasColumn ? Resolve(columnRelative, columnValue, anchorColumn, SpreadsheetConstants.MaxNumberOfColumns, s) : 0;
 
@@ -335,10 +325,15 @@ internal static class R1C1FormulaConverter
         {
             Column = column,
             ColumnRelative = columnRelative,
-            Kind = kind,
-            Length = length,
+            Length = j - start,
             Row = (uint)row,
-            RowRelative = rowRelative
+            RowRelative = rowRelative,
+            Kind = (hasRow, hasColumn) switch
+            {
+                (true, true) => ReferenceKind.Cell,
+                (true, false) => ReferenceKind.WholeRow,
+                _ => ReferenceKind.WholeColumn
+            }
         };
 
         return true;
