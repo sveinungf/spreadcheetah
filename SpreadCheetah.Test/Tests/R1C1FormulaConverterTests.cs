@@ -69,6 +69,23 @@ public static class R1C1FormulaConverterTests
     // A reference followed by ':' but not by another reference is not turned into a range
     [InlineData("R1C1:", 1, 1, "$A$1:")]
     [InlineData("R1C1:foo", 1, 1, "$A$1:foo")]
+    // A range whose second reference is followed by a word character is not turned into a range:
+    // only the first reference is converted, the second is left as-is
+    [InlineData("R1C1:R2C2X", 1, 1, "$A$1:R2C2X")]
+    [InlineData("R1C1:R2C2_", 1, 1, "$A$1:R2C2_")]
+    [InlineData("R1C1:R2C2.", 1, 1, "$A$1:R2C2.")]
+    [InlineData("R1C1:R2C2\u00E9", 1, 1, "$A$1:R2C2\u00E9")]
+    [InlineData("RC:R[1]C[1]X", 3, 2, "B3:R[1]C[1]X")]
+    [InlineData("R1:R3X", 1, 1, "$1:$1:R3X")]
+    // Same fallback when the second reference is followed by '[' or '!'
+    [InlineData("R1C1:R2C2[1]", 1, 1, "$A$1:R2C2[1]")]
+    [InlineData("C1:C3[foo]", 1, 1, "$A:$A:C3[foo]")]
+    [InlineData("R1C1:R2C2!RC[-1]", 3, 2, "$A$1:R2C2!A3")]
+    // A single reference followed by '!' is left as-is, but a following reference still converts
+    [InlineData("R1C1!RC[-1]", 3, 2, "R1C1!A3")]
+    // A non-ASCII symbol is not a word character, so a reference next to it still converts
+    [InlineData("\u20ACR1C1", 1, 1, "\u20AC$A$1")]
+    [InlineData("R1C1\u20AC", 1, 1, "$A$1\u20AC")]
     // Function names must not be converted, but arguments should be converted
     [InlineData("ROUND(RC[-1],2)", 1, 3, "ROUND(B1,2)")]
     [InlineData("COUNT(RC)", 2, 2, "COUNT(B2)")]
@@ -92,9 +109,41 @@ public static class R1C1FormulaConverterTests
     [InlineData("\"unterminated")]
     // An R/C that is part of a longer identifier must not be converted
     [InlineData("FooR1C1")]
+    // '_' and '.' are word characters, as is a non-ASCII letter
+    [InlineData("_R1C1")]
+    [InlineData(".R1C1")]
+    [InlineData("\u00E9R1C1")]
+    // A reference followed by a word character, '[', or '!' must not be converted
+    [InlineData("R1C1X")]
+    [InlineData("R1C1_")]
+    [InlineData("R1C1.")]
+    [InlineData("R1C1\u00E9")]
+    [InlineData("R1C1[1]")]
+    [InlineData("R1C1!")]
+    // An R/C followed by a word character is not the start of a reference
+    [InlineData("R_")]
+    [InlineData("R.")]
+    [InlineData("C_")]
+    [InlineData("C.")]
+    [InlineData("Rx")]
+    [InlineData("Cx")]
+    [InlineData("rX")]
+    [InlineData("cX")]
     // Malformed references are passed through unchanged
     [InlineData("R[1")]
     [InlineData("RC[")]
+    // Malformed column-only references (the 'C' axis fails to parse)
+    [InlineData("C[")]
+    [InlineData("C[1")]
+    [InlineData("C[1x]")]
+    // A sign with no digits after it is malformed, for every axis position
+    [InlineData("R[-]")]
+    [InlineData("R[+]")]
+    [InlineData("C[-]")]
+    [InlineData("C[+]")]
+    [InlineData("RC[-]")]
+    [InlineData("RC[+]")]
+    [InlineData("R[1x]")]
     public static void R1C1FormulaConverter_ToA1_DoesNotConvertNonReferences(string formula)
     {
         // Act
@@ -111,10 +160,27 @@ public static class R1C1FormulaConverterTests
     [InlineData("R[1]C", 1048576, 1)] // Beyond last row
     [InlineData("R1C16385", 1, 1)] // Absolute column beyond the maximum
     [InlineData("R10000000C1", 1, 1)] // Absolute row beyond the maximum (number overflow cap)
+    [InlineData("R1C10000000", 1, 1)] // Absolute column beyond the maximum (number overflow cap)
+    [InlineData("C10000000", 1, 1)] // Whole-column reference beyond the maximum (number overflow cap)
+    [InlineData("R[-2]C", 1, 1)] // Relative row below the first row
+    [InlineData("RC[-2]", 1, 2)] // Relative column before the first column
+    // Out of bounds in either reference of a range throws
+    [InlineData("RC[-1]:R1C1", 1, 1)]
+    [InlineData("R1C1:RC[-1]", 1, 1)]
     public static void R1C1FormulaConverter_ToA1_OutOfBoundsThrows(string formula, int row, int column)
     {
         // Act & Assert
         Assert.Throws<SpreadCheetahException>(() => R1C1FormulaConverter.ToA1(formula, row, column));
+    }
+
+    [Fact]
+    public static void R1C1FormulaConverter_ToA1_Null_ReturnsEmpty()
+    {
+        // Act
+        var actual = R1C1FormulaConverter.ToA1(null, 3, 3);
+
+        // Assert
+        Assert.Equal("", actual);
     }
 
     [Fact]
