@@ -1,4 +1,5 @@
 using SpreadCheetah.Helpers;
+using System.Diagnostics;
 
 namespace SpreadCheetah;
 
@@ -21,40 +22,56 @@ public static class SpreadsheetUtility
         if (colNum < 26)
             return Alphabet[colNum];
 
-        var quotient1 = Math.DivRem(colNum, 26, out var remainder1);
-        if (colNum < 702)
-        {
+        Span<char> span = stackalloc char[3];
+        var success = TryGetColumnNameInternal(colNum, span, out var charsWritten);
+        Debug.Assert(success && charsWritten > 0);
+
 #if NET8_0_OR_GREATER
-            return new string(
-            [
-                (char)('A' - 1 + quotient1),
-                (char)('A' + remainder1)
-            ]);
+        return new string(span[..charsWritten]);
 #else
-            return stackalloc char[2]
-            {
-                (char)('A' - 1 + quotient1),
-                (char)('A' + remainder1)
-            }.ToString();
+        return span[..charsWritten].ToString();
 #endif
+    }
+
+    internal static bool TryGetColumnNameInternal(int colNum, Span<char> destination, out int charsWritten)
+    {
+        Debug.Assert((uint)colNum < SpreadsheetConstants.MaxNumberOfColumns);
+        if (colNum < 26)
+        {
+            if (destination.Length > 0)
+            {
+                destination[0] = (char)('A' + colNum);
+                charsWritten = 1;
+                return true;
+            }
+        }
+        else if (colNum < 702)
+        {
+            if (destination.Length > 1)
+            {
+                var quotient = Math.DivRem(colNum, 26, out var remainder);
+                destination[0] = (char)('A' - 1 + quotient);
+                destination[1] = (char)('A' + remainder);
+                charsWritten = 2;
+                return true;
+            }
+        }
+        else
+        {
+            if (destination.Length > 2)
+            {
+                var quotient1 = Math.DivRem(colNum, 26, out var remainder1);
+                var quotient2 = Math.DivRem(quotient1 - 1, 26, out var remainder2);
+                destination[0] = (char)('A' - 1 + quotient2);
+                destination[1] = (char)('A' + remainder2);
+                destination[2] = (char)('A' + remainder1);
+                charsWritten = 3;
+                return true;
+            }
         }
 
-        var quotient2 = Math.DivRem(quotient1 - 1, 26, out var remainder2);
-#if NET8_0_OR_GREATER
-        return new string(
-        [
-            (char)('A' - 1 + quotient2),
-            (char)('A' + remainder2),
-            (char)('A' + remainder1)
-        ]);
-#else
-        return stackalloc char[3]
-        {
-            (char)('A' - 1 + quotient2),
-            (char)('A' + remainder2),
-            (char)('A' + remainder1)
-        }.ToString();
-#endif
+        charsWritten = 0;
+        return false;
     }
 
     /// <summary>
@@ -71,7 +88,7 @@ public static class SpreadsheetUtility
         {
             if (destination.Length > 0)
             {
-                destination[0] = (byte)(colNum + 'A');
+                destination[0] = (byte)('A' + colNum);
                 bytesWritten = 1;
                 return true;
             }
